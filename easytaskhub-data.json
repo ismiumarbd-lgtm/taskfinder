@@ -1,0 +1,94 @@
+{
+  "platforms": [
+    "Socpublic",
+    "Taskpay",
+    "SproutGigs",
+    "Aviso",
+    "UNU",
+    "Seo-Fast"
+  ],
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "YouTube Subscribe + 45 Sec Video Watch",
+      "url": "https://socpublic.com",
+      "amount": 4.5,
+      "currency": "RUB",
+      "platform": "Socpublic",
+      "difficulty": "Easy",
+      "status": "ACTIVE",
+      "reported": false,
+      "createdAt": 1797240362849
+    },
+    {
+      "id": "t2",
+      "title": "Telegram Channel Join & Quick Reaction",
+      "url": "https://aviso.bz",
+      "amount": 2.2,
+      "currency": "RUB",
+      "platform": "Aviso",
+      "difficulty": "Easy",
+      "status": "ACTIVE",
+      "reported": false,
+      "createdAt": 1797238142849
+    },
+    {
+      "id": "t3",
+      "title": "Website Sign-Up + Email Verification",
+      "url": "https://sproutgigs.com",
+      "amount": 0.25,
+      "currency": "USD",
+      "platform": "SproutGigs",
+      "difficulty": "Normal",
+      "status": "ACTIVE",
+      "reported": false,
+      "createdAt": 1797233042849
+    },
+    {
+      "id": "t4",
+      "title": "Short App Review & Screenshot Proof",
+      "url": "https://unu.im",
+      "amount": 12,
+      "currency": "RUB",
+      "platform": "UNU",
+      "difficulty": "Hard",
+      "status": "ACTIVE",
+      "reported": false,
+      "createdAt": 1797227042849
+    }
+  ],
+  "referrals": [
+    {
+      "id": "r1",
+      "name": "Socpublic",
+      "link": "https://socpublic.com",
+      "desc": "Hundreds of simple YouTube, Telegram, and social tasks with instant low-minimum payouts."
+    },
+    {
+      "id": "r2",
+      "name": "SproutGigs",
+      "link": "https://sproutgigs.com",
+      "desc": "Global micro-freelance marketplace paying in USD/crypto for fast online actions."
+    },
+    {
+      "id": "r3",
+      "name": "Aviso",
+      "link": "https://aviso.bz",
+      "desc": "High-volume surf, video watch, and quick social tasks updated every minute."
+    }
+  ],
+  "banner": {
+    "visible": true,
+    "title": "High-Paying Microtask Hubs With Fast Payouts & Daily Tasks",
+    "desc": "Discover trusted platforms offering quick easy microtasks with low withdrawal thresholds worldwide.",
+    "cta": "Explore Offer",
+    "url": "https://socpublic.com"
+  },
+  "socials": {
+    "telegram": "https://t.me/",
+    "whatsapp": "",
+    "facebook": "",
+    "youtube": "https://www.youtube.com/@IsmiUmarBD",
+    "email": ""
+  }
+}

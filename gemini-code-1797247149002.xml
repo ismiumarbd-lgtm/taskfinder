@@ -1,0 +1,2142 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE html>
+<html b:css='false' b:defaultwidgetversion='2' b:layoutsVersion='3' b:responsive='true' b:templateUrl='indie.xml' b:templateVersion='1.0.0' dir='ltr' lang='en' xmlns='http://www.w3.org/1999/xhtml' xmlns:b='http://www.google.com/2005/gml/b' xmlns:data='http://www.google.com/2005/gml/data' xmlns:expr='http://www.google.com/2005/gml/expr'>
+<head>
+  <meta charset='UTF-8' />
+  <meta content='width=device-width, initial-scale=1.0' name='viewport' />
+  <title><data:blog.pageTitle/></title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src='https://cdn.tailwindcss.com'></script>
+
+  <!-- Required Blogger Skin Block -->
+  <b:skin><![CDATA[
+    body {
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+    }
+
+    @keyframes taskPulse {
+      0% {
+        box-shadow: 0 0 0 0 rgba(79, 70, 229, 0.65);
+        border-color: #4f46e5;
+      }
+      70% {
+        box-shadow: 0 0 0 12px rgba(79, 70, 229, 0);
+        border-color: #4f46e5;
+      }
+      100% {
+        box-shadow: 0 0 0 0 rgba(79, 70, 229, 0);
+      }
+    }
+
+    .task-highlight {
+      animation: taskPulse 1.5s ease-out 2;
+    }
+
+    .notif-scroll::-webkit-scrollbar,
+    .chat-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .notif-scroll::-webkit-scrollbar-thumb,
+    .chat-scroll::-webkit-scrollbar-thumb {
+      background-color: #cbd5e1;
+      border-radius: 9999px;
+    }
+
+    #navbar-iframe, .widget-item-control {
+      display: none !important;
+    }
+  ]]></b:skin>
+</head>
+
+<body class='min-h-screen flex flex-col bg-slate-50 text-slate-900 antialiased selection:bg-indigo-100 selection:text-indigo-900'>
+
+  <!-- ==================== 1. TOP NAVIGATION HEADER ==================== -->
+  <header class='sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm'>
+    <div class='max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2 sm:gap-4'>
+
+      <div class='flex items-center gap-2.5 min-w-0'>
+        <div class='w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-emerald-500 flex items-center justify-center text-white font-extrabold text-lg shadow-sm shrink-0'>
+          &#9889;
+        </div>
+        <div class='truncate'>
+          <h1 class='text-lg sm:text-xl font-extrabold tracking-tight text-slate-900 leading-none'>
+            EasyTask<span class='text-indigo-600'>Hub</span>
+          </h1>
+          <p class='text-[11px] sm:text-xs text-slate-500 font-medium truncate mt-0.5' id='ui-subtitle'>
+            Fast Easy Microtasks Worldwide
+          </p>
+        </div>
+      </div>
+
+      <div class='flex items-center gap-2 shrink-0'>
+
+        <!-- Multi-Language Switcher (EN default, BN, RU, ES, AR RTL, HI) -->
+        <div class='relative'>
+          <select aria-label='Select Language' class='appearance-none bg-slate-100 hover:bg-slate-200/80 text-slate-800 text-xs sm:text-sm font-semibold rounded-xl pl-2.5 pr-7 py-2 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer transition' id='lang-switcher'>
+            <option value='en'>EN</option>
+            <option value='bn'>বাংলা</option>
+            <option value='ru'>RU</option>
+            <option value='es'>ES</option>
+            <option value='ar'>العربية</option>
+            <option value='hi'>हिन्दी</option>
+          </select>
+          <span class='pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-slate-500 text-xs'>&#9660;</span>
+        </div>
+
+        <!-- Live Notification Bell -->
+        <div class='relative' id='notif-wrapper'>
+          <button aria-label='Task Notifications' class='relative p-2.5 rounded-xl bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-600 border border-slate-200 transition focus:outline-none focus:ring-2 focus:ring-indigo-500' id='notif-bell-btn' type='button'>
+            <span class='text-base sm:text-lg leading-none block'>&#128276;</span>
+            <span class='hidden absolute -top-1.5 -right-1.5 min-w-[20px] h-5 px-1 rounded-full bg-rose-600 text-white text-[11px] font-bold flex items-center justify-center shadow ring-2 ring-white' id='notif-badge'>
+              0
+            </span>
+          </button>
+
+          <div class='hidden absolute end-0 mt-2 w-80 sm:w-96 bg-white rounded-2xl shadow-xl border border-slate-200 overflow-hidden z-50' id='notif-dropdown'>
+            <div class='px-4 py-3 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-2'>
+              <span class='text-sm font-bold text-slate-800' id='ui-notif-header'>Task Alerts</span>
+              <button class='text-xs font-semibold text-indigo-600 hover:text-indigo-800 transition' id='mark-all-read-btn' type='button'>
+                Mark all read
+              </button>
+            </div>
+            <div class='max-h-80 overflow-y-auto divide-y divide-slate-100 notif-scroll' id='notif-list'></div>
+          </div>
+        </div>
+
+        <!-- Admin Mode / Worker View Toggle -->
+        <button class='flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition shadow-sm bg-indigo-600 text-white border-indigo-600 hover:bg-indigo-700' id='mode-toggle-btn' type='button'>
+          <span id='mode-icon'>&#128736;</span>
+          <span id='mode-label'>Admin Mode</span>
+        </button>
+
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN PAGE BODY ==================== -->
+  <main class='flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6'>
+
+    <!-- ==================== 2. ADMIN QUICK CONTROL PANEL ==================== -->
+    <section class='hidden bg-white rounded-2xl border-2 border-indigo-200 shadow-md overflow-hidden transition-all' id='admin-workspace'>
+      <div class='bg-gradient-to-r from-indigo-600 to-blue-600 px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-2 text-white'>
+        <div class='flex items-center gap-2'>
+          <span class='text-lg'>&#9889;</span>
+          <h2 class='font-bold text-sm sm:text-base tracking-wide' id='ui-admin-panel-title'>Admin Quick Control Panel</h2>
+          <span class='hidden sm:inline-block text-xs bg-white/20 px-2.5 py-0.5 rounded-full font-medium' id='ui-auto-save-note'>
+            Saved automatically in browser
+          </span>
+        </div>
+        <button class='text-xs bg-white/15 hover:bg-white/25 text-white font-semibold px-3 py-1.5 rounded-lg transition' id='reset-demo-btn' type='button'>
+          &#8635; Reset Demo Data
+        </button>
+      </div>
+
+      <div class='flex border-b border-slate-200 bg-slate-50 px-2 sm:px-6 pt-2 gap-1 overflow-x-auto'>
+        <button class='admin-tab-btn px-4 py-2.5 text-xs sm:text-sm font-bold rounded-t-xl border-t border-x border-slate-200 bg-white text-indigo-600 -mb-px whitespace-nowrap' data-admin-tab='tab-fast-task' type='button'>
+          + Fast Add Task
+        </button>
+        <button class='admin-tab-btn px-4 py-2.5 text-xs sm:text-sm font-semibold rounded-t-xl text-slate-600 hover:text-slate-900 whitespace-nowrap' data-admin-tab='tab-add-ref' type='button'>
+          + Add Referral Site
+        </button>
+        <button class='admin-tab-btn px-4 py-2.5 text-xs sm:text-sm font-semibold rounded-t-xl text-slate-600 hover:text-slate-900 whitespace-nowrap' data-admin-tab='tab-banner-social' type='button'>
+          Curated Banner &amp; Socials
+        </button>
+        <button class='admin-tab-btn px-4 py-2.5 text-xs sm:text-sm font-semibold rounded-t-xl text-slate-600 hover:text-slate-900 whitespace-nowrap' data-admin-tab='tab-json-sync' type='button'>
+          Export / Public JSON
+        </button>
+        <button class='admin-tab-btn px-4 py-2.5 text-xs sm:text-sm font-semibold rounded-t-xl text-slate-600 hover:text-slate-900 whitespace-nowrap' data-admin-tab='tab-settings' type='button'>
+          Settings
+        </button>
+      </div>
+
+      <!-- TAB 1: FAST ADD TASK -->
+      <div class='admin-tab-panel p-4 sm:p-6 space-y-4' id='tab-fast-task'>
+
+        <div class='bg-slate-50 rounded-xl border border-slate-200 p-3.5 space-y-2.5'>
+          <div class='flex flex-wrap items-center justify-between gap-2'>
+            <span class='text-xs font-extrabold uppercase tracking-wider text-indigo-600 flex items-center gap-1.5'>
+              <span>&#9889;</span>
+              <span id='ui-quick-platforms-label'>Quick Platforms (Click to Auto-Select)</span>
+            </span>
+            <div class='flex items-center gap-1.5'>
+              <input class='rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500' id='new-platform-input' placeholder='New platform name...' type='text' />
+              <button class='px-3 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs transition shrink-0' id='add-platform-btn' type='button'>
+                + Add Platform
+              </button>
+            </div>
+          </div>
+          <div class='flex flex-wrap items-center gap-1.5' id='quick-platform-pills'></div>
+        </div>
+
+        <form class='grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3.5 items-end' id='fast-task-form'>
+
+          <div class='sm:col-span-2 lg:col-span-5'>
+            <label class='block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1' for='task-url'>
+              Direct Task Link <span class='text-rose-500'>*</span>
+            </label>
+            <input class='w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500' id='task-url' placeholder='https://socpublic.com/account/task_view.html?id=...' required='required' type='url' />
+          </div>
+
+          <div class='lg:col-span-2'>
+            <label class='block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1' for='task-amount'>
+              Payout Amount <span class='text-rose-500'>*</span>
+            </label>
+            <div class='flex rounded-xl border border-slate-300 overflow-hidden focus-within:ring-2 focus-within:ring-indigo-500'>
+              <input class='w-full px-3 py-2.5 text-sm focus:outline-none' id='task-amount' min='0.001' placeholder='5.00' required='required' step='any' type='number' />
+              <select aria-label='Payout Currency' class='bg-slate-100 border-s border-slate-300 px-2.5 py-2.5 text-xs font-bold text-slate-700 focus:outline-none' id='task-currency'>
+                <option value='RUB'>RUB</option>
+                <option value='USD'>USD</option>
+                <option value='USDT'>USDT</option>
+                <option value='EUR'>EUR</option>
+                <option value='BDT'>BDT</option>
+              </select>
+            </div>
+          </div>
+
+          <div class='lg:col-span-3'>
+            <label class='block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1' for='task-platform'>
+              Website / Platform <span class='text-rose-500'>*</span>
+            </label>
+            <input class='w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-semibold text-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500' id='task-platform' placeholder='Click a pill above or type...' required='required' type='text' />
+          </div>
+
+          <div class='lg:col-span-2'>
+            <label class='block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1' for='task-difficulty'>
+              Difficulty
+            </label>
+            <select class='w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500' id='task-difficulty'>
+              <option selected='selected' value='Easy'>Easy</option>
+              <option value='Normal'>Normal</option>
+              <option value='Hard'>Hard</option>
+            </select>
+          </div>
+
+          <div class='sm:col-span-2 lg:col-span-8'>
+            <label class='block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1' for='task-title'>
+              Short Task Name <span class='font-normal normal-case text-slate-400'>(Optional — auto-generated if blank)</span>
+            </label>
+            <input class='w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500' id='task-title' placeholder='e.g. YouTube Like &amp; 30s Watch (Leave blank for auto title)' type='text' />
+          </div>
+
+          <div class='sm:col-span-2 lg:col-span-4'>
+            <button class='w-full py-2.5 px-5 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-bold text-sm shadow-md shadow-indigo-200 transition flex items-center justify-center gap-2' type='submit'>
+              <span>Publish Task &amp; Alert</span>
+              <span>&#128276;</span>
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- TAB 2: ADD REFERRAL SITE -->
+      <div class='admin-tab-panel hidden p-4 sm:p-6' id='tab-add-ref'>
+        <form class='grid grid-cols-1 md:grid-cols-12 gap-4 items-end' id='add-referral-form'>
+          <div class='md:col-span-4'>
+            <label class='block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1' for='ref-name'>Platform Name *</label>
+            <input class='w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500' id='ref-name' placeholder='e.g. Socpublic' required='required' type='text' />
+          </div>
+          <div class='md:col-span-8'>
+            <label class='block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1' for='ref-link'>Referral Link (URL) *</label>
+            <input class='w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500' id='ref-link' placeholder='https://socpublic.com/?i=YOUR_ID' required='required' type='url' />
+          </div>
+          <div class='md:col-span-9'>
+            <label class='block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1' for='ref-desc'>Attractive Description *</label>
+            <input class='w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500' id='ref-desc' placeholder='Fast daily microtasks, instant payouts, and friendly worker interface.' required='required' type='text' />
+          </div>
+          <div class='md:col-span-3'>
+            <button class='w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-sm transition' type='submit'>
+              + Add Referral Card
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- TAB 3: CURATED BANNER & SOCIAL CONTACT LINKS -->
+      <div class='admin-tab-panel hidden p-4 sm:p-6 space-y-6' id='tab-banner-social'>
+        <form class='space-y-3 pb-5 border-b border-slate-200' id='banner-settings-form'>
+          <div class='flex flex-wrap items-center justify-between gap-2'>
+            <h3 class='text-sm font-bold text-slate-800'>Curated Value Banner Settings</h3>
+            <label class='inline-flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer'>
+              <input class='rounded text-indigo-600 focus:ring-indigo-500 w-4 h-4' id='banner-visible' type='checkbox' />
+              <span>Show Banner on Page</span>
+            </label>
+          </div>
+          <div class='grid grid-cols-1 md:grid-cols-12 gap-3'>
+            <div class='md:col-span-4'>
+              <label class='block text-xs font-semibold text-slate-600 mb-1' for='banner-title'>Headline</label>
+              <input class='w-full rounded-xl border border-slate-300 px-3 py-2 text-sm' id='banner-title' type='text' />
+            </div>
+            <div class='md:col-span-4'>
+              <label class='block text-xs font-semibold text-slate-600 mb-1' for='banner-desc'>Description</label>
+              <input class='w-full rounded-xl border border-slate-300 px-3 py-2 text-sm' id='banner-desc' type='text' />
+            </div>
+            <div class='md:col-span-2'>
+              <label class='block text-xs font-semibold text-slate-600 mb-1' for='banner-cta'>Button Label</label>
+              <input class='w-full rounded-xl border border-slate-300 px-3 py-2 text-sm' id='banner-cta' type='text' />
+            </div>
+            <div class='md:col-span-2'>
+              <label class='block text-xs font-semibold text-slate-600 mb-1' for='banner-url'>Offer Link URL</label>
+              <input class='w-full rounded-xl border border-slate-300 px-3 py-2 text-sm' id='banner-url' type='url' />
+            </div>
+          </div>
+          <div class='flex justify-end'>
+            <button class='px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition' type='submit'>
+              Save Banner Settings
+            </button>
+          </div>
+        </form>
+
+        <form class='space-y-3' id='social-settings-form'>
+          <h3 class='text-sm font-bold text-slate-800'>Social Media &amp; Contact Links (Leave blank to hide icon)</h3>
+          <div class='grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3'>
+            <div>
+              <label class='block text-xs font-semibold text-slate-600 mb-1' for='soc-telegram'>Telegram</label>
+              <input class='w-full rounded-xl border border-slate-300 px-3 py-2 text-sm' id='soc-telegram' placeholder='https://t.me/easytaskhub' type='text' />
+            </div>
+            <div>
+              <label class='block text-xs font-semibold text-slate-600 mb-1' for='soc-whatsapp'>WhatsApp</label>
+              <input class='w-full rounded-xl border border-slate-300 px-3 py-2 text-sm' id='soc-whatsapp' placeholder='https://wa.me/1234567890' type='text' />
+            </div>
+            <div>
+              <label class='block text-xs font-semibold text-slate-600 mb-1' for='soc-facebook'>Facebook</label>
+              <input class='w-full rounded-xl border border-slate-300 px-3 py-2 text-sm' id='soc-facebook' placeholder='https://facebook.com/...' type='text' />
+            </div>
+            <div>
+              <label class='block text-xs font-semibold text-slate-600 mb-1' for='soc-youtube'>YouTube</label>
+              <input class='w-full rounded-xl border border-slate-300 px-3 py-2 text-sm' id='soc-youtube' placeholder='https://youtube.com/@...' type='text' />
+            </div>
+            <div>
+              <label class='block text-xs font-semibold text-slate-600 mb-1' for='soc-email'>Email</label>
+              <input class='w-full rounded-xl border border-slate-300 px-3 py-2 text-sm' id='soc-email' placeholder='hello@easytaskhub.com' type='email' />
+            </div>
+          </div>
+          <div class='flex justify-end'>
+            <button class='px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold transition' type='submit'>
+              Save Contact Links
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- TAB 4: ONE-CLICK EXPORT JSON & REMOTE PUBLIC JSON URL LOADER -->
+      <div class='admin-tab-panel hidden p-4 sm:p-6 space-y-5' id='tab-json-sync'>
+        <div class='bg-indigo-50/70 border border-indigo-200 rounded-xl p-4 space-y-3'>
+          <div class='flex flex-wrap items-center justify-between gap-2'>
+            <div>
+              <h3 class='text-sm font-bold text-slate-900'>1. One-Click Export JSON</h3>
+              <p class='text-xs text-slate-600'>Copy or download your current tasks, referrals, platforms, banner, and social links as JSON to publish on a public raw URL (such as a GitHub Gist).</p>
+            </div>
+            <div class='flex flex-wrap items-center gap-2'>
+              <button class='px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition' id='copy-json-btn' type='button'>
+                Copy JSON
+              </button>
+              <button class='px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition' id='download-json-btn' type='button'>
+                Download .json
+              </button>
+            </div>
+          </div>
+          <textarea aria-label='Exported JSON Preview' class='w-full h-36 rounded-xl border border-slate-300 bg-white p-3 text-xs font-mono text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500' id='export-json-box' readonly='readonly'></textarea>
+        </div>
+
+        <div class='bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3'>
+          <div>
+            <h3 class='text-sm font-bold text-slate-900'>2. Remote Public JSON URL Loader (For All Visitors)</h3>
+            <p class='text-xs text-slate-600'>Paste a public raw JSON URL so every visitor who opens EasyTaskHub loads your published tasks automatically.</p>
+          </div>
+          <div class='flex flex-col sm:flex-row items-stretch sm:items-center gap-2'>
+            <input class='flex-1 rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500' id='remote-json-url-input' placeholder='https://gist.githubusercontent.com/.../raw/easytaskhub.json' type='url' />
+            <button class='px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition shrink-0' id='save-sync-json-btn' type='button'>
+              Save &amp; Load Remote JSON
+            </button>
+          </div>
+          <p class='text-xs font-medium text-slate-500' id='remote-json-status'>No remote JSON URL configured yet.</p>
+        </div>
+      </div>
+
+      <!-- TAB 5: EASY SETTINGS -->
+      <div class='admin-tab-panel hidden p-4 sm:p-6 space-y-5' id='tab-settings'>
+        <form class='space-y-4' id='settings-form'>
+          <div class='grid grid-cols-1 md:grid-cols-3 gap-4'>
+            <div>
+              <label class='block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1' for='setting-pin'>Admin PIN Code</label>
+              <input class='w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500' id='setting-pin' required='required' type='text' />
+              <p class='text-[11px] text-slate-500 mt-1'>Used when clicking Admin Mode from Worker View.</p>
+            </div>
+
+            <div>
+              <label class='block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1' for='setting-default-lang'>Default Language</label>
+              <select class='w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500' id='setting-default-lang'>
+                <option value='en'>English (EN)</option>
+                <option value='bn'>Bangla (BN)</option>
+                <option value='ru'>Russian (RU)</option>
+                <option value='es'>Spanish (ES)</option>
+                <option value='ar'>Arabic (AR)</option>
+                <option value='hi'>Hindi (HI)</option>
+              </select>
+            </div>
+
+            <div class='flex flex-col justify-center gap-2.5 pt-2'>
+              <label class='inline-flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer'>
+                <input class='rounded text-indigo-600 focus:ring-indigo-500 w-4 h-4' id='setting-auto-hide' type='checkbox' />
+                <span>Auto-hide task on Start Task click</span>
+              </label>
+              <label class='inline-flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer'>
+                <input class='rounded text-indigo-600 focus:ring-indigo-500 w-4 h-4' id='setting-start-worker' type='checkbox' />
+                <span>Always start page in Worker View</span>
+              </label>
+            </div>
+          </div>
+
+          <div class='flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-200'>
+            <button class='px-4 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold transition' id='reset-stats-btn' type='button'>
+              Reset Activity Stats
+            </button>
+            <button class='px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition' type='submit'>
+              Save Settings
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- ==================== 3. CURATED VALUE BANNER SLOT ==================== -->
+    <section class='relative overflow-hidden rounded-2xl bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white p-4 sm:p-6 shadow-md border border-indigo-500/30' id='curated-banner-slot'>
+      <div class='flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4'>
+        <div class='space-y-1 max-w-2xl'>
+          <div class='inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-400/15 border border-amber-400/30 text-amber-300 text-[11px] font-bold uppercase tracking-wider'>
+            <span>&#9733;</span>
+            <span id='ui-banner-tag'>Featured Worker Opportunity</span>
+          </div>
+          <h3 class='text-base sm:text-xl font-extrabold tracking-tight text-white' id='display-banner-title'>
+            High-Paying Microtask Hubs With Fast Payouts &amp; Daily Tasks
+          </h3>
+          <p class='text-xs sm:text-sm text-slate-300 leading-relaxed' id='display-banner-desc'>
+            Discover trusted platforms offering quick easy microtasks with low withdrawal thresholds worldwide.
+          </p>
+        </div>
+        <a class='shrink-0 inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs sm:text-sm shadow-lg transition' href='https://socpublic.com' id='display-banner-link' rel='noopener noreferrer' target='_blank'>
+          <span id='display-banner-cta'>Explore Offer</span>
+          <span>&#8599;</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- ==================== 4. WORKER ACTIVITY DASHBOARD ==================== -->
+    <section class='bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-4' id='activity-dashboard'>
+      <div class='flex flex-wrap items-center justify-between gap-2'>
+        <div>
+          <h2 class='text-base sm:text-lg font-extrabold text-slate-900 flex items-center gap-2' id='ui-dash-title'>
+            <span>&#128202;</span>
+            <span>Worker Activity Dashboard</span>
+          </h2>
+          <p class='text-xs sm:text-sm text-slate-500' id='ui-dash-sub'>
+            See task clicks, hidden or removed tasks, and which platforms and difficulty levels people work on.
+          </p>
+        </div>
+        <button class='text-xs font-semibold text-slate-700 hover:text-slate-900 bg-slate-100 px-3 py-1.5 rounded-xl transition' id='toggle-dash-collapse' type='button'>
+          Hide / Show
+        </button>
+      </div>
+
+      <div class='space-y-4' id='dashboard-content'>
+        <div class='grid grid-cols-2 lg:grid-cols-4 gap-3'>
+          <div class='rounded-xl bg-indigo-50/70 border border-indigo-100 p-3.5'>
+            <div class='text-[11px] font-bold uppercase tracking-wider text-indigo-700'>Task Clicks</div>
+            <div class='text-2xl font-extrabold text-slate-900 mt-1' id='stat-total-clicks'>0</div>
+          </div>
+
+          <div class='rounded-xl bg-amber-50/80 border border-amber-200 p-3.5'>
+            <div class='text-[11px] font-bold uppercase tracking-wider text-amber-800'>Hidden / Skipped</div>
+            <div class='text-2xl font-extrabold text-slate-900 mt-1' id='stat-hidden-count'>0</div>
+          </div>
+
+          <div class='rounded-xl bg-emerald-50/80 border border-emerald-200 p-3.5'>
+            <div class='text-[11px] font-bold uppercase tracking-wider text-emerald-800'>Top Platform</div>
+            <div class='text-lg font-extrabold text-slate-900 mt-1 truncate' id='stat-top-platform'>—</div>
+          </div>
+
+          <div class='rounded-xl bg-slate-100 border border-slate-200 p-3.5'>
+            <div class='text-[11px] font-bold uppercase tracking-wider text-slate-600'>Expired Reports</div>
+            <div class='text-2xl font-extrabold text-slate-900 mt-1' id='stat-expired-reports'>0</div>
+          </div>
+        </div>
+
+        <div class='grid grid-cols-1 md:grid-cols-2 gap-4'>
+          <div class='rounded-xl border border-slate-200 p-3.5 space-y-2.5'>
+            <h3 class='text-xs font-extrabold uppercase tracking-wider text-slate-700'>Work by Platform (Clicks &amp; Hides)</h3>
+            <div class='space-y-2 text-xs' id='dashboard-platform-breakdown'></div>
+          </div>
+
+          <div class='rounded-xl border border-slate-200 p-3.5 space-y-2.5'>
+            <h3 class='text-xs font-extrabold uppercase tracking-wider text-slate-700'>Kind of Work (Difficulty)</h3>
+            <div class='space-y-2 text-xs' id='dashboard-difficulty-breakdown'></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 5. REFERRAL SECTION ==================== -->
+    <section class='space-y-3'>
+      <div class='flex flex-wrap items-center justify-between gap-2'>
+        <div>
+          <h2 class='text-base sm:text-lg font-extrabold text-slate-900 flex items-center gap-2' id='ui-ref-title'>
+            <span>&#129309;</span>
+            <span>Recommended Earning Platforms</span>
+          </h2>
+          <p class='text-xs sm:text-sm text-slate-500' id='ui-ref-sub'>
+            Need a worker account first? Copy the referral link or open the site directly.
+          </p>
+        </div>
+        <button class='text-xs font-semibold text-indigo-600 hover:text-indigo-800 bg-indigo-50 px-3 py-1.5 rounded-xl transition' id='toggle-ref-collapse' type='button'>
+          Hide / Show
+        </button>
+      </div>
+
+      <div class='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4' id='referral-grid'></div>
+    </section>
+
+    <!-- ==================== AD SLOT A: TOP LEADERBOARD (728x90 DESKTOP / 320x50 MOBILE) ==================== -->
+    <section aria-label='Sponsored Banner' class='bg-white rounded-2xl border border-slate-200 p-3 shadow-sm flex flex-col items-center justify-center'>
+      <span class='text-[10px] font-semibold uppercase tracking-widest text-slate-400 mb-1.5'>Sponsored</span>
+
+      <!-- Desktop 728x90 (357a4a3f3b066dd8fd2ea6f239ab7ca6) -->
+      <div class='hidden lg:flex items-center justify-center w-full overflow-x-auto'>
+        <iframe class='border-0' height='94' scrolling='no' srcdoc='&lt;body style=&quot;margin:0;display:flex;justify-content:center;align-items:center;background:transparent;&quot;&gt;&lt;script&gt;atOptions = { &quot;key&quot; : &quot;357a4a3f3b066dd8fd2ea6f239ab7ca6&quot;, &quot;format&quot; : &quot;iframe&quot;, &quot;height&quot; : 90, &quot;width&quot; : 728, &quot;params&quot; : {} };&lt;/script&gt;&lt;script data-cfasync=&quot;false&quot; src=&quot;https://bicea.org/22/357a4a3f3b066dd8fd2ea6f239ab7ca6&quot;&gt;&lt;/script&gt;&lt;/body&gt;' width='732'></iframe>
+      </div>
+
+      <!-- Mobile 320x50 (9cc5eeb86c4961bed0effb31b670c91c) -->
+      <div class='flex lg:hidden items-center justify-center w-full overflow-x-auto'>
+        <iframe class='border-0' height='54' scrolling='no' srcdoc='&lt;body style=&quot;margin:0;display:flex;justify-content:center;align-items:center;background:transparent;&quot;&gt;&lt;script&gt;atOptions = { &quot;key&quot; : &quot;9cc5eeb86c4961bed0effb31b670c91c&quot;, &quot;format&quot; : &quot;iframe&quot;, &quot;height&quot; : 50, &quot;width&quot; : 320, &quot;params&quot; : {} };&lt;/script&gt;&lt;script data-cfasync=&quot;false&quot; src=&quot;https://bicea.org/22/9cc5eeb86c4961bed0effb31b670c91c&quot;&gt;&lt;/script&gt;&lt;/body&gt;' width='324'></iframe>
+      </div>
+    </section>
+
+    <!-- ==================== 6. SEARCH & MULTI-FILTER BAR ==================== -->
+    <section class='bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-4'>
+      <div class='grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3'>
+
+        <div class='sm:col-span-2 lg:col-span-4 relative'>
+          <span class='pointer-events-none absolute start-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm'>&#128269;</span>
+          <input class='w-full ps-9 pe-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500' id='filter-search' placeholder='Search keyword (e.g. YouTube, Comment, RUB)...' type='text' />
+        </div>
+
+        <div class='lg:col-span-3'>
+          <select aria-label='Filter by Website or Platform' class='w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500' id='filter-platform'>
+            <option value='ALL'>All Websites</option>
+          </select>
+        </div>
+
+        <div class='lg:col-span-3'>
+          <select aria-label='Filter or Sort by Amount' class='w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500' id='filter-amount'>
+            <option value='NEWEST'>Sort: Newest First</option>
+            <option value='HIGHEST'>Sort: Highest Payout</option>
+            <option value='HIGH_ONLY'>High Paying Only (&gt;= 5 RUB / $0.15)</option>
+          </select>
+        </div>
+
+        <div class='lg:col-span-2'>
+          <select aria-label='Filter by Status' class='w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500' id='filter-status'>
+            <option value='ACTIVE'>Active Only</option>
+            <option value='ALL'>All Tasks</option>
+            <option value='EXPIRED'>Expired Only</option>
+          </select>
+        </div>
+      </div>
+
+      <div class='flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100'>
+        <div class='flex flex-wrap items-center gap-1.5' id='difficulty-pills'>
+          <button class='diff-pill px-3.5 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 text-white shadow-sm transition' data-diff='ALL' type='button'>
+            All Levels
+          </button>
+          <button class='diff-pill px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-emerald-50 hover:text-emerald-700 transition' data-diff='Easy' type='button'>
+            Easy
+          </button>
+          <button class='diff-pill px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-amber-50 hover:text-amber-700 transition' data-diff='Normal' type='button'>
+            Normal
+          </button>
+          <button class='diff-pill px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-rose-50 hover:text-rose-700 transition' data-diff='Hard' type='button'>
+            Hard
+          </button>
+        </div>
+
+        <div class='flex flex-wrap items-center gap-3 text-xs font-semibold text-slate-500'>
+          <button class='hidden px-3 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-bold transition' id='toggle-hidden-tasks-btn' type='button'>
+            Show Hidden (0)
+          </button>
+          <div>
+            <span id='ui-showing-label'>Showing</span>
+            <span class='font-extrabold text-indigo-600' id='task-count-badge'>0</span>
+            <span id='ui-tasks-label'>tasks</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== AD SLOT B: BOX BANNER (300x250) ==================== -->
+    <section aria-label='Featured Box Ad' class='bg-white rounded-2xl border border-slate-200 p-3 shadow-sm flex flex-col items-center justify-center overflow-x-auto'>
+      <span class='text-[10px] font-semibold uppercase tracking-widest text-slate-400 mb-1.5'>Sponsored</span>
+      <iframe class='border-0' height='254' scrolling='no' srcdoc='&lt;body style=&quot;margin:0;display:flex;justify-content:center;align-items:center;background:transparent;&quot;&gt;&lt;script&gt;atOptions = { &quot;key&quot; : &quot;2594c0438229fef2849a488d75d25e4e&quot;, &quot;format&quot; : &quot;iframe&quot;, &quot;height&quot; : 250, &quot;width&quot; : 300, &quot;params&quot; : {} };&lt;/script&gt;&lt;script data-cfasync=&quot;false&quot; src=&quot;https://bicea.org/22/2594c0438229fef2849a488d75d25e4e&quot;&gt;&lt;/script&gt;&lt;/body&gt;' width='304'></iframe>
+    </section>
+
+    <!-- ==================== 7. LIVE MICROTASK BOARD ==================== -->
+    <section aria-label='Live Microtask Board' class='space-y-3'>
+      <div class='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4' id='task-list-container'></div>
+
+      <div class='hidden bg-white rounded-2xl border border-slate-200 p-10 text-center space-y-2' id='empty-tasks-state'>
+        <div class='text-3xl'>&#128237;</div>
+        <h3 class='text-base font-bold text-slate-800' id='ui-empty-title'>No matching tasks found</h3>
+        <p class='text-xs sm:text-sm text-slate-500' id='ui-empty-sub'>Try clearing your search keyword or changing the difficulty/status filter.</p>
+      </div>
+    </section>
+
+    <!-- ==================== AD SLOT C: 468x60 BANNER & WIDE SKYSCRAPERS (160x300 / 160x600) ==================== -->
+    <section aria-label='Partner Ads' class='bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-4'>
+      <div class='text-[10px] font-semibold uppercase tracking-widest text-slate-400 text-center'>Partner Ads</div>
+
+      <!-- 468x60 (b24407712fac1f5857303eaf8e65be08) -->
+      <div class='flex items-center justify-center w-full overflow-x-auto'>
+        <iframe class='border-0' height='64' scrolling='no' srcdoc='&lt;body style=&quot;margin:0;display:flex;justify-content:center;align-items:center;background:transparent;&quot;&gt;&lt;script&gt;atOptions = { &quot;key&quot; : &quot;b24407712fac1f5857303eaf8e65be08&quot;, &quot;format&quot; : &quot;iframe&quot;, &quot;height&quot; : 60, &quot;width&quot; : 468, &quot;params&quot; : {} };&lt;/script&gt;&lt;script data-cfasync=&quot;false&quot; src=&quot;https://bicea.org/22/b24407712fac1f5857303eaf8e65be08&quot;&gt;&lt;/script&gt;&lt;/body&gt;' width='472'></iframe>
+      </div>
+
+      <!-- Wide Screen Skyscrapers: 160x300 (492e98a22d532eca83b9300cb3a17428) & 160x600 (0e1be44548365e1fbbd2aa22ec05ab9b) -->
+      <div class='hidden xl:flex flex-wrap items-start justify-center gap-6 pt-2 border-t border-slate-100'>
+        <iframe class='border-0' height='304' scrolling='no' srcdoc='&lt;body style=&quot;margin:0;display:flex;justify-content:center;align-items:center;background:transparent;&quot;&gt;&lt;script&gt;atOptions = { &quot;key&quot; : &quot;492e98a22d532eca83b9300cb3a17428&quot;, &quot;format&quot; : &quot;iframe&quot;, &quot;height&quot; : 300, &quot;width&quot; : 160, &quot;params&quot; : {} };&lt;/script&gt;&lt;script data-cfasync=&quot;false&quot; src=&quot;https://bicea.org/22/492e98a22d532eca83b9300cb3a17428&quot;&gt;&lt;/script&gt;&lt;/body&gt;' width='164'></iframe>
+        <iframe class='border-0' height='604' scrolling='no' srcdoc='&lt;body style=&quot;margin:0;display:flex;justify-content:center;align-items:center;background:transparent;&quot;&gt;&lt;script&gt;atOptions = { &quot;key&quot; : &quot;0e1be44548365e1fbbd2aa22ec05ab9b&quot;, &quot;format&quot; : &quot;iframe&quot;, &quot;height&quot; : 600, &quot;width&quot; : 160, &quot;params&quot; : {} };&lt;/script&gt;&lt;script data-cfasync=&quot;false&quot; src=&quot;https://bicea.org/22/0e1be44548365e1fbbd2aa22ec05ab9b&quot;&gt;&lt;/script&gt;&lt;/body&gt;' width='164'></iframe>
+      </div>
+    </section>
+
+    <!-- ==================== AD SLOT D: NATIVE BANNER (c3f4b21c80b9fc2a1afaa4496f1bc9a3) ==================== -->
+    <section aria-label='Recommended Offers' class='bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-2'>
+      <div class='text-[10px] font-semibold uppercase tracking-widest text-slate-400 text-center'>Recommended Offers</div>
+      <script async='async' data-cfasync='false' fetchpriority='high' src='https://bicea.org/21/c3f4b21c80b9fc2a1afaa4496f1bc9a3' type='text/javascript'></script>
+      <div id='container-c3f4b21c80b9fc2a1afaa4496f1bc9a3'></div>
+    </section>
+
+    <b:section class='max-w-7xl mx-auto' id='blogger-extra-gadgets' showaddelement='yes' />
+
+  </main>
+
+  <!-- ==================== 8. SOCIAL MEDIA & CONTACT FOOTER ==================== -->
+  <footer class='bg-white border-t border-slate-200 mt-12'>
+    <div class='max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row items-center justify-between gap-4'>
+      <div class='text-center sm:text-start'>
+        <div class='font-extrabold text-slate-900 text-base'>
+          EasyTask<span class='text-indigo-600'>Hub</span>
+        </div>
+        <p class='text-xs text-slate-500 mt-0.5' id='ui-footer-note'>
+          Fast easy microtasks curated daily. Reach out via social or contact links.
+        </p>
+      </div>
+
+      <div class='flex flex-wrap items-center justify-center gap-2.5' id='social-links-container'></div>
+    </div>
+  </footer>
+
+  <!-- ==================== 9. LIVE SUPPORT WIDGET WITH AUTO-REPLY ==================== -->
+  <div class='fixed bottom-4 start-4 z-50'>
+    <button class='px-4 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs sm:text-sm shadow-xl flex items-center gap-2 transition' id='support-toggle-btn' type='button'>
+      <span>&#128172;</span>
+      <span>Live Support</span>
+    </button>
+
+    <div class='hidden mt-2 w-80 sm:w-96 bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden' id='support-box'>
+      <div class='bg-gradient-to-r from-indigo-600 to-blue-600 px-4 py-3 text-white flex items-center justify-between'>
+        <div>
+          <div class='text-sm font-bold'>EasyTaskHub Instant Help</div>
+          <div class='text-[11px] text-indigo-100'>Auto-reply assistant • Tap a question below</div>
+        </div>
+        <button class='text-white/80 hover:text-white font-bold text-sm px-2 py-0.5' id='support-close-btn' type='button'>✕</button>
+      </div>
+
+      <div class='p-3 bg-slate-50 border-b border-slate-200 flex flex-wrap gap-1.5' id='support-quick-questions'>
+        <button class='support-q-btn px-2.5 py-1 rounded-lg bg-white hover:bg-indigo-50 border border-slate-200 text-[11px] font-bold text-slate-700 transition' data-q='why' type='button'>Why created?</button>
+        <button class='support-q-btn px-2.5 py-1 rounded-lg bg-white hover:bg-indigo-50 border border-slate-200 text-[11px] font-bold text-slate-700 transition' data-q='how' type='button'>How it works?</button>
+        <button class='support-q-btn px-2.5 py-1 rounded-lg bg-white hover:bg-indigo-50 border border-slate-200 text-[11px] font-bold text-slate-700 transition' data-q='hide' type='button'>Hidden tasks?</button>
+        <button class='support-q-btn px-2.5 py-1 rounded-lg bg-white hover:bg-indigo-50 border border-slate-200 text-[11px] font-bold text-slate-700 transition' data-q='pay' type='button'>Payouts &amp; refs?</button>
+      </div>
+
+      <div class='h-64 overflow-y-auto p-3.5 space-y-2.5 text-xs chat-scroll' id='support-messages'></div>
+
+      <form class='p-2.5 border-t border-slate-200 bg-white flex items-center gap-2' id='support-form'>
+        <input class='flex-1 rounded-xl border border-slate-300 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500' id='support-input' placeholder='Ask why this site exists, how it works...' type='text' />
+        <button class='px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition' type='submit'>Send</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== CORNER TOAST POPUP CONTAINER ==================== -->
+  <div class='fixed bottom-4 end-4 z-50 flex flex-col gap-2 max-w-xs sm:max-w-sm pointer-events-none' id='toast-container'></div>
+
+  <!-- ==================== XML-SAFE APPLICATION SCRIPT ==================== -->
+  <script type='text/javascript'>
+  //<![CDATA[
+    (function () {
+      'use strict';
+
+      var STORAGE_KEY = 'easytaskhub_blogger_v5';
+      // Change this PIN to your own secret code before saving
+      var ADMIN_PIN = '2468';
+
+      var AUTO_REPLIES = {
+        why: 'EasyTaskHub was created to group quick, easy microtasks and trusted earning platforms in one clean list so workers do not waste time searching across separate pages.',
+        how: 'Pick a platform (use the referral cards if you need an account), filter tasks by difficulty or payout, click Start Task to open the task link, complete the instructions on that platform, and claim your reward there.',
+        hide: 'When you click Start Task or Hide, that task hides automatically so completed or skipped tasks stop repeating. Click Show Hidden above the task board anytime to bring them back.',
+        pay: 'Tasks are hosted on third-party microtask websites (such as Socpublic, SproutGigs, or Aviso), so payouts and withdrawals happen directly inside each platform account.'
+      };
+
+      var TRANSLATIONS = {
+        en: {
+          dir: 'ltr',
+          subtitle: 'Fast Easy Microtasks Worldwide',
+          notifHeader: 'Task Alerts',
+          markRead: 'Mark all read',
+          adminMode: 'Admin Mode',
+          workerView: 'Worker View',
+          refTitle: 'Recommended Earning Platforms',
+          refSub: 'Need a worker account first? Copy the referral link or open the site directly.',
+          copyBtn: 'Copy',
+          copiedBtn: 'Copied!',
+          openBtn: 'Open',
+          startTask: 'Start Task',
+          hideBtn: 'Hide',
+          unhideBtn: 'Unhide',
+          reportExpired: 'Report Expired',
+          reportedText: 'Reported',
+          activeBadge: 'Active',
+          expiredBadge: 'Expired',
+          highPaying: 'High Paying',
+          showing: 'Showing',
+          tasks: 'tasks',
+          searchPlaceholder: 'Search keyword (e.g. YouTube, Comment, RUB)...',
+          allWebsites: 'All Websites',
+          sortNewest: 'Sort: Newest First',
+          sortHighest: 'Sort: Highest Payout',
+          highOnly: 'High Paying Only (>= 5 RUB / $0.15)',
+          statusActive: 'Active Only',
+          statusAll: 'All Tasks',
+          statusExpired: 'Expired Only',
+          allLevels: 'All Levels',
+          emptyTitle: 'No matching tasks found',
+          emptySub: 'Try clearing your search keyword or changing the difficulty/status filter.',
+          footerNote: 'Fast easy microtasks curated daily. Reach out via social or contact links.'
+        },
+        bn: {
+          dir: 'ltr',
+          subtitle: 'বিশ্বব্যাপী দ্রুত ও সহজ মাইক্রোটাস্ক',
+          notifHeader: 'নতুন টাস্ক অ্যালার্ট',
+          markRead: 'সব পঠিত করুন',
+          adminMode: 'অ্যাডমিন মোড',
+          workerView: 'ওয়ার্কার ভিউ',
+          refTitle: 'সেরা মাইক্রোটাস্ক প্ল্যাটফর্মসমূহ',
+          refSub: 'আগে অ্যাকাউন্ট না থাকলে রেফারেল লিংক Copy করুন অথবা Open বাটনে ক্লিক করুন।',
+          copyBtn: 'কপি',
+          copiedBtn: 'কপি হয়েছে!',
+          openBtn: 'ওপেন',
+          startTask: 'কাজ শুরু করুন',
+          hideBtn: 'লুকান',
+          unhideBtn: 'দেখান',
+          reportExpired: 'মেয়াদ শেষ রিপোর্ট',
+          reportedText: 'রিপোর্ট হয়েছে',
+          activeBadge: 'চালু (Active)',
+          expiredBadge: 'শেষ (Expired)',
+          highPaying: 'হাই পেয়িং',
+          showing: 'দেখানো হচ্ছে',
+          tasks: 'টি কাজ',
+          searchPlaceholder: 'কীওয়ার্ড লিখুন (যেমন: YouTube, Comment, RUB)...',
+          allWebsites: 'সব ওয়েবসাইট',
+          sortNewest: 'নতুন কাজ আগে',
+          sortHighest: 'বেশি পেমেন্ট আগে',
+          highOnly: 'শুধু হাই পেয়িং কাজ (>= 5 RUB / $0.15)',
+          statusActive: 'শুধু চালু (Active)',
+          statusAll: 'সব কাজ',
+          statusExpired: 'মেয়াদ শেষ (Expired)',
+          allLevels: 'সব লেভেল',
+          emptyTitle: 'কোনো মিলে যাওয়া কাজ পাওয়া যায়নি',
+          emptySub: 'সার্চ শব্দ মুছে ফেলুন অথবা ফিল্টার পরিবর্তন করুন।',
+          footerNote: 'প্রতিদিন দ্রুত ও সহজ মাইক্রোটাস্ক লিংক। যোগাযোগ করতে নিচের লিংক ব্যবহার করুন।'
+        },
+        ru: {
+          dir: 'ltr',
+          subtitle: 'Быстрые и простые микрозадачи по всему миру',
+          notifHeader: 'Уведомления о задачах',
+          markRead: 'Прочитать все',
+          adminMode: 'Режим Админа',
+          workerView: 'Вид Исполнителя',
+          refTitle: 'Рекомендуемые платформы для заработка',
+          refSub: 'Нужен аккаунт исполнителя? Скопируйте реферальную ссылку или нажмите Открыть.',
+          copyBtn: 'Копировать',
+          copiedBtn: 'Скопировано!',
+          openBtn: 'Открыть',
+          startTask: 'Начать задачу',
+          hideBtn: 'Скрыть',
+          unhideBtn: 'Вернуть',
+          reportExpired: 'Не работает',
+          reportedText: 'Отправлено',
+          activeBadge: 'Активна',
+          expiredBadge: 'Завершена',
+          highPaying: 'Высокая оплата',
+          showing: 'Показано',
+          tasks: 'задач',
+          searchPlaceholder: 'Поиск по слову (YouTube, Комментарий, RUB)...',
+          allWebsites: 'Все сайты',
+          sortNewest: 'Сначала новые',
+          sortHighest: 'Сначала дорогие',
+          highOnly: 'Только дорогие (>= 5 RUB / $0.15)',
+          statusActive: 'Только активные',
+          statusAll: 'Все задачи',
+          statusExpired: 'Завершённые',
+          allLevels: 'Все уровни',
+          emptyTitle: 'Подходящих задач не найдено',
+          emptySub: 'Очистите строку поиска или измените фильтры.',
+          footerNote: 'Прямые ссылки на проверенные микрозадачи. Свяжитесь с админом при необходимости.'
+        },
+        es: {
+          dir: 'ltr',
+          subtitle: 'Microtareas rápidas y fáciles en todo el mundo',
+          notifHeader: 'Alertas de Tareas',
+          markRead: 'Marcar todo leído',
+          adminMode: 'Modo Admin',
+          workerView: 'Vista Trabajador',
+          refTitle: 'Plataformas Recomendadas para Ganar',
+          refSub: '¿Aún no tienes cuenta? Copia el enlace de referido o abre el sitio directamente.',
+          copyBtn: 'Copiar',
+          copiedBtn: '¡Copiado!',
+          openBtn: 'Abrir',
+          startTask: 'Iniciar Tarea',
+          hideBtn: 'Ocultar',
+          unhideBtn: 'Mostrar',
+          reportExpired: 'Reportar Expirada',
+          reportedText: 'Reportado',
+          activeBadge: 'Activa',
+          expiredBadge: 'Expirada',
+          highPaying: 'Alto Pago',
+          showing: 'Mostrando',
+          tasks: 'tareas',
+          searchPlaceholder: 'Buscar palabra clave (YouTube, Comentario, RUB)...',
+          allWebsites: 'Todos los Sitios',
+          sortNewest: 'Ordenar: Más Recientes',
+          sortHighest: 'Ordenar: Mayor Pago',
+          highOnly: 'Solo Alto Pago (>= 5 RUB / $0.15)',
+          statusActive: 'Solo Activas',
+          statusAll: 'Todas las Tareas',
+          statusExpired: 'Solo Expiradas',
+          allLevels: 'Todos los Niveles',
+          emptyTitle: 'No se encontraron tareas',
+          emptySub: 'Borra la búsqueda o cambia los filtros de dificultad o estado.',
+          footerNote: 'Microtareas fáciles seleccionadas diariamente. Contáctanos en redes sociales.'
+        },
+        ar: {
+          dir: 'rtl',
+          subtitle: 'مهام مصغرة سريعة وسهلة حول العالم',
+          notifHeader: 'تنبيهات المهام الجديدة',
+          markRead: 'تحديد الكل كمقروء',
+          adminMode: 'وضع المشرف',
+          workerView: 'عرض العامل',
+          refTitle: 'منصات الربح الموصى بها',
+          refSub: 'تحتاج إلى حساب أولاً؟ انسخ رابط الإحالة أو افتح الموقع مباشرة.',
+          copyBtn: 'نسخ',
+          copiedBtn: 'تم النسخ!',
+          openBtn: 'فتح',
+          startTask: 'ابدأ المهمة',
+          hideBtn: 'إخفاء',
+          unhideBtn: 'إظهار',
+          reportExpired: 'إبلاغ عن انتهاء',
+          reportedText: 'تم الإبلاغ',
+          activeBadge: 'نشط',
+          expiredBadge: 'منتهي',
+          highPaying: 'دفع مرتفع',
+          showing: 'عرض',
+          tasks: 'مهام',
+          searchPlaceholder: 'ابحث بكلمة مفتاحية (يوتيوب، تعليق، RUB)...',
+          allWebsites: 'جميع المواقع',
+          sortNewest: 'الترتيب: الأحدث أولاً',
+          sortHighest: 'الترتيب: الأعلى أجراً',
+          highOnly: 'الأعلى أجراً فقط (>= 5 RUB / $0.15)',
+          statusActive: 'النشطة فقط',
+          statusAll: 'جميع المهام',
+          statusExpired: 'المنتهية فقط',
+          allLevels: 'جميع المستويات',
+          emptyTitle: 'لم يتم العثور على مهام مطابقة',
+          emptySub: 'حاول مسح كلمة البحث أو تغيير خيارات التصفية.',
+          footerNote: 'روابط مهام مصغرة سريعة ومختارة يومياً. تواصل معنا عبر الروابط أدناه.'
+        },
+        hi: {
+          dir: 'ltr',
+          subtitle: 'दुनिया भर में तेज़ और आसान माइक्रोटास्क',
+          notifHeader: 'नए टास्क अलर्ट',
+          markRead: 'सभी पढ़ा हुआ चिह्नित करें',
+          adminMode: 'एडमिन मोड',
+          workerView: 'वर्कर व्यू',
+          refTitle: 'अनुशंसित कमाई प्लेटफ़ॉर्म',
+          refSub: 'पहले अकाउंट चाहिए? रेफ़रल लिंक कॉपी करें या सीधे साइट खोलें।',
+          copyBtn: 'कॉपी',
+          copiedBtn: 'कॉपी हो गया!',
+          openBtn: 'खोलें',
+          startTask: 'टास्क शुरू करें',
+          hideBtn: 'छिपाएं',
+          unhideBtn: 'दिखाएं',
+          reportExpired: 'एक्सपायर रिपोर्ट करें',
+          reportedText: 'रिपोर्ट किया गया',
+          activeBadge: 'सक्रिय (Active)',
+          expiredBadge: 'समाप्त (Expired)',
+          highPaying: 'ज्यादा भुगतान',
+          showing: 'दिखा रहा है',
+          tasks: 'टास्क',
+          searchPlaceholder: 'कीवर्ड खोजें (जैसे YouTube, Comment, RUB)...',
+          allWebsites: 'सभी वेबसाइटें',
+          sortNewest: 'क्रम: सबसे नए पहले',
+          sortHighest: 'क्रम: सबसे ज्यादा भुगतान',
+          highOnly: 'केवल हाई पेइंग (>= 5 RUB / $0.15)',
+          statusActive: 'केवल सक्रिय (Active)',
+          statusAll: 'सभी टास्क',
+          statusExpired: 'केवल समाप्त (Expired)',
+          allLevels: 'सभी स्तर',
+          emptyTitle: 'कोई मिलता-जुलता टास्क नहीं मिला',
+          emptySub: 'खोज शब्द साफ़ करें या फ़िल्टर बदलें।',
+          footerNote: 'प्रतिदिन चुने हुए आसान माइक्रोटास्क लिंक। संपर्क करने के लिए नीचे दिए लिंक का उपयोग करें।'
+        }
+      };
+
+      var DEFAULT_STATE = {
+        lang: 'en',
+        isAdmin: false,
+        selectedQuickPlatform: 'Socpublic',
+        remoteJsonUrl: '',
+        hiddenTaskIds: [],
+        settings: {
+          pin: ADMIN_PIN,
+          autoHideOnClick: true,
+          startInWorkerView: true
+        },
+        stats: {
+          totalClicks: 0,
+          totalHides: 0,
+          expiredReports: 0,
+          byPlatform: {},
+          byDifficulty: { Easy: 0, Normal: 0, Hard: 0 }
+        },
+        platforms: ['Socpublic', 'Taskpay', 'SproutGigs', 'Aviso', 'UNU', 'Seo-Fast'],
+        tasks: [
+          {
+            id: 't1',
+            title: 'YouTube Subscribe + 45 Sec Video Watch',
+            url: 'https://socpublic.com',
+            amount: 4.5,
+            currency: 'RUB',
+            platform: 'Socpublic',
+            difficulty: 'Easy',
+            status: 'ACTIVE',
+            reported: false,
+            createdAt: Date.now() - 1000 * 60 * 18
+          },
+          {
+            id: 't2',
+            title: 'Telegram Channel Join & Quick Reaction',
+            url: 'https://aviso.bz',
+            amount: 2.2,
+            currency: 'RUB',
+            platform: 'Aviso',
+            difficulty: 'Easy',
+            status: 'ACTIVE',
+            reported: false,
+            createdAt: Date.now() - 1000 * 60 * 55
+          },
+          {
+            id: 't3',
+            title: 'Website Sign-Up + Email Verification',
+            url: 'https://sproutgigs.com',
+            amount: 0.25,
+            currency: 'USD',
+            platform: 'SproutGigs',
+            difficulty: 'Normal',
+            status: 'ACTIVE',
+            reported: false,
+            createdAt: Date.now() - 1000 * 60 * 140
+          },
+          {
+            id: 't4',
+            title: 'Short App Review & Screenshot Proof',
+            url: 'https://unu.im',
+            amount: 12.0,
+            currency: 'RUB',
+            platform: 'UNU',
+            difficulty: 'Hard',
+            status: 'ACTIVE',
+            reported: false,
+            createdAt: Date.now() - 1000 * 60 * 240
+          }
+        ],
+        referrals: [
+          {
+            id: 'r1',
+            name: 'Socpublic',
+            link: 'https://socpublic.com',
+            desc: 'Hundreds of simple YouTube, Telegram, and social tasks with instant low-minimum payouts.'
+          },
+          {
+            id: 'r2',
+            name: 'SproutGigs',
+            link: 'https://sproutgigs.com',
+            desc: 'Global micro-freelance marketplace paying in USD/crypto for fast online actions.'
+          },
+          {
+            id: 'r3',
+            name: 'Aviso',
+            link: 'https://aviso.bz',
+            desc: 'High-volume surf, video watch, and quick social tasks updated every minute.'
+          }
+        ],
+        notifications: [
+          {
+            id: 'n1',
+            taskId: 't1',
+            text: 'New Easy Task on Socpublic — 4.50 RUB',
+            time: 'Just now',
+            unread: true
+          },
+          {
+            id: 'n2',
+            taskId: 't3',
+            text: 'New Normal Task on SproutGigs — 0.25 USD',
+            time: '2h ago',
+            unread: true
+          }
+        ],
+        banner: {
+          visible: true,
+          title: 'High-Paying Microtask Hubs With Fast Payouts & Daily Tasks',
+          desc: 'Discover trusted platforms offering quick easy microtasks with low withdrawal thresholds worldwide.',
+          cta: 'Explore Offer',
+          url: 'https://socpublic.com'
+        },
+        socials: {
+          telegram: 'https://t.me/',
+          whatsapp: '',
+          facebook: '',
+          youtube: 'https://www.youtube.com/@IsmiUmarBD',
+          email: ''
+        }
+      };
+
+      function loadState() {
+        try {
+          var raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return JSON.parse(JSON.stringify(DEFAULT_STATE));
+          var parsed = JSON.parse(raw);
+          var merged = Object.assign({}, JSON.parse(JSON.stringify(DEFAULT_STATE)), parsed);
+          merged.settings = Object.assign({}, DEFAULT_STATE.settings, parsed.settings || {});
+          merged.stats = Object.assign({}, DEFAULT_STATE.stats, parsed.stats || {});
+          merged.stats.byPlatform = Object.assign({}, parsed.stats && parsed.stats.byPlatform ? parsed.stats.byPlatform : {});
+          merged.stats.byDifficulty = Object.assign({ Easy: 0, Normal: 0, Hard: 0 }, parsed.stats && parsed.stats.byDifficulty ? parsed.stats.byDifficulty : {});
+          if (merged.settings.startInWorkerView) {
+            merged.isAdmin = false;
+          }
+          if (!Array.isArray(merged.hiddenTaskIds)) merged.hiddenTaskIds = [];
+          return merged;
+        } catch (e) {
+          return JSON.parse(JSON.stringify(DEFAULT_STATE));
+        }
+      }
+
+      var state = loadState();
+      var currentDiffFilter = 'ALL';
+      var showHiddenTasks = false;
+
+      function getActivePin() {
+        return (state.settings && state.settings.pin) ? String(state.settings.pin).trim() : ADMIN_PIN;
+      }
+
+      function promptForAdminPin() {
+        var entered = window.prompt('Enter Admin PIN:');
+        if (entered === null) return false;
+        if (entered.trim() === getActivePin()) {
+          return true;
+        }
+        showToast('Incorrect PIN');
+        return false;
+      }
+
+      function recordTaskClick(task) {
+        state.stats.totalClicks = (state.stats.totalClicks || 0) + 1;
+        var plat = task.platform || 'Other';
+        if (!state.stats.byPlatform[plat]) state.stats.byPlatform[plat] = { clicks: 0, hides: 0 };
+        state.stats.byPlatform[plat].clicks += 1;
+
+        var diff = task.difficulty || 'Easy';
+        state.stats.byDifficulty[diff] = (state.stats.byDifficulty[diff] || 0) + 1;
+        saveState();
+        renderDashboard();
+      }
+
+      function recordTaskHideAction(task) {
+        state.stats.totalHides = (state.stats.totalHides || 0) + 1;
+        var plat = task.platform || 'Other';
+        if (!state.stats.byPlatform[plat]) state.stats.byPlatform[plat] = { clicks: 0, hides: 0 };
+        state.stats.byPlatform[plat].hides += 1;
+        saveState();
+        renderDashboard();
+      }
+
+      function isTaskHidden(taskId) {
+        return state.hiddenTaskIds.indexOf(taskId) !== -1;
+      }
+
+      function setTaskHidden(taskId, hide, trackStat) {
+        var idx = state.hiddenTaskIds.indexOf(taskId);
+        if (hide && idx === -1) {
+          state.hiddenTaskIds.push(taskId);
+          if (trackStat) {
+            var found = state.tasks.find(function (t) { return t.id === taskId; });
+            if (found) recordTaskHideAction(found);
+          }
+        } else if (!hide && idx !== -1) {
+          state.hiddenTaskIds.splice(idx, 1);
+        }
+        saveState();
+        renderTasks();
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {
+          // Ignore storage quota restrictions
+        }
+        refreshExportJsonBox();
+      }
+
+      function buildExportPayload() {
+        return JSON.stringify({
+          platforms: state.platforms,
+          tasks: state.tasks,
+          referrals: state.referrals,
+          banner: state.banner,
+          socials: state.socials
+        }, null, 2);
+      }
+
+      function refreshExportJsonBox() {
+        var box = document.getElementById('export-json-box');
+        if (box) box.value = buildExportPayload();
+
+        var urlInput = document.getElementById('remote-json-url-input');
+        if (urlInput && document.activeElement !== urlInput) {
+          urlInput.value = state.remoteJsonUrl || '';
+        }
+
+        var statusEl = document.getElementById('remote-json-status');
+        if (statusEl) {
+          statusEl.textContent = state.remoteJsonUrl
+            ? ('Configured feed: ' + state.remoteJsonUrl)
+            : 'No remote JSON URL configured yet.';
+        }
+      }
+
+      function refreshSettingsForm() {
+        var pinInput = document.getElementById('setting-pin');
+        var langSel = document.getElementById('setting-default-lang');
+        var autoHideChk = document.getElementById('setting-auto-hide');
+        var startWorkerChk = document.getElementById('setting-start-worker');
+        if (pinInput) pinInput.value = getActivePin();
+        if (langSel) langSel.value = state.lang || 'en';
+        if (autoHideChk) autoHideChk.checked = !!state.settings.autoHideOnClick;
+        if (startWorkerChk) startWorkerChk.checked = !!state.settings.startInWorkerView;
+      }
+
+      function renderDashboard() {
+        var clicksEl = document.getElementById('stat-total-clicks');
+        var hiddenEl = document.getElementById('stat-hidden-count');
+        var topPlatEl = document.getElementById('stat-top-platform');
+        var expiredEl = document.getElementById('stat-expired-reports');
+        var platBreakEl = document.getElementById('dashboard-platform-breakdown');
+        var diffBreakEl = document.getElementById('dashboard-difficulty-breakdown');
+
+        if (clicksEl) clicksEl.textContent = String(state.stats.totalClicks || 0);
+        if (hiddenEl) hiddenEl.textContent = String(state.hiddenTaskIds.length || 0);
+        if (expiredEl) expiredEl.textContent = String(state.stats.expiredReports || 0);
+
+        var platKeys = Object.keys(state.stats.byPlatform || {});
+        var bestPlat = '—';
+        var bestCount = 0;
+        platKeys.forEach(function (k) {
+          var c = (state.stats.byPlatform[k] && state.stats.byPlatform[k].clicks) || 0;
+          if (c > bestCount) {
+            bestCount = c;
+            bestPlat = k;
+          }
+        });
+        if (topPlatEl) topPlatEl.textContent = bestPlat;
+
+        if (platBreakEl) {
+          if (platKeys.length === 0) {
+            platBreakEl.innerHTML = '<div class="text-slate-400">No worker task clicks recorded yet.</div>';
+          } else {
+            platBreakEl.innerHTML = platKeys.map(function (k) {
+              var entry = state.stats.byPlatform[k] || { clicks: 0, hides: 0 };
+              return '<div class="flex items-center justify-between py-1 border-b border-slate-100 last:border-0">' +
+                '<span class="font-bold text-slate-800">' + escapeHtml(k) + '</span>' +
+                '<span class="text-slate-600 font-semibold">' + (entry.clicks || 0) + ' clicks • ' + (entry.hides || 0) + ' hides</span>' +
+              '</div>';
+            }).join('');
+          }
+        }
+
+        if (diffBreakEl) {
+          var d = state.stats.byDifficulty || { Easy: 0, Normal: 0, Hard: 0 };
+          var totalDiff = (d.Easy || 0) + (d.Normal || 0) + (d.Hard || 0);
+          var levels = ['Easy', 'Normal', 'Hard'];
+          diffBreakEl.innerHTML = levels.map(function (lvl) {
+            var count = d[lvl] || 0;
+            var pct = totalDiff > 0 ? Math.round((count / totalDiff) * 100) : 0;
+            return '<div class="space-y-1">' +
+              '<div class="flex items-center justify-between"><span class="font-bold text-slate-800">' + escapeHtml(lvl) + '</span><span class="text-slate-600 font-semibold">' + count + ' (' + pct + '%)</span></div>' +
+              '<div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden"><div class="h-full bg-indigo-600 rounded-full" style="width:' + pct + '%"></div></div>' +
+            '</div>';
+          }).join('');
+        }
+      }
+
+      function applyRemotePayload(payload) {
+        if (!payload || typeof payload !== 'object') return;
+        if (Array.isArray(payload.platforms) && payload.platforms.length > 0) {
+          state.platforms = payload.platforms;
+        }
+        if (Array.isArray(payload.tasks)) {
+          state.tasks = payload.tasks;
+        }
+        if (Array.isArray(payload.referrals)) {
+          state.referrals = payload.referrals;
+        }
+        if (payload.banner && typeof payload.banner === 'object') {
+          state.banner = Object.assign({}, state.banner, payload.banner);
+        }
+        if (payload.socials && typeof payload.socials === 'object') {
+          state.socials = Object.assign({}, state.socials, payload.socials);
+        }
+        saveState();
+        renderQuickPlatforms();
+        renderNotifications();
+        renderBanner();
+        renderSocials();
+        renderReferrals();
+        populatePlatformFilter();
+        renderTasks();
+      }
+
+      function syncFromRemoteJson(showFeedback) {
+        var url = (state.remoteJsonUrl || '').trim();
+        var statusEl = document.getElementById('remote-json-status');
+        if (!url) {
+          if (statusEl) statusEl.textContent = 'No remote JSON URL configured yet.';
+          return;
+        }
+        if (statusEl) statusEl.textContent = 'Loading public JSON feed...';
+
+        fetch(url, { cache: 'no-store' })
+          .then(function (res) {
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            return res.json();
+          })
+          .then(function (data) {
+            applyRemotePayload(data);
+            if (statusEl) statusEl.textContent = 'Synced live tasks from remote JSON URL.';
+            if (showFeedback) showToast('Remote JSON loaded for all visitors');
+          })
+          .catch(function () {
+            if (statusEl) statusEl.textContent = 'Could not load remote JSON URL. Check that the link is public raw JSON.';
+            if (showFeedback) showToast('Failed to load remote JSON URL');
+          });
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function showToast(message) {
+        var container = document.getElementById('toast-container');
+        if (!container) return;
+        var el = document.createElement('div');
+        el.className = 'pointer-events-auto bg-slate-900 text-white text-xs sm:text-sm font-semibold px-4 py-3 rounded-xl shadow-lg border border-slate-700 flex items-center gap-2 transition-opacity duration-300';
+        el.innerHTML = '<span>&#128276;</span><span>' + escapeHtml(message) + '</span>';
+        container.appendChild(el);
+        setTimeout(function () {
+          el.style.opacity = '0';
+          setTimeout(function () {
+            if (el.parentNode) el.parentNode.removeChild(el);
+          }, 300);
+        }, 3200);
+      }
+
+      function appendChatMessage(sender, text) {
+        var box = document.getElementById('support-messages');
+        if (!box) return;
+        var msg = document.createElement('div');
+        var isBot = sender === 'bot';
+        msg.className = isBot
+          ? 'bg-slate-100 text-slate-800 rounded-xl p-2.5 leading-relaxed border border-slate-200'
+          : 'bg-indigo-600 text-white rounded-xl p-2.5 leading-relaxed ms-6';
+        msg.textContent = text;
+        box.appendChild(msg);
+        box.scrollTop = box.scrollHeight;
+      }
+
+      function getAutoReplyForText(rawText) {
+        var q = (rawText || '').toLowerCase();
+        if (q.indexOf('why') !== -1 || q.indexOf('create') !== -1 || q.indexOf('exist') !== -1) return AUTO_REPLIES.why;
+        if (q.indexOf('how') !== -1 || q.indexOf('work') !== -1 || q.indexOf('start') !== -1) return AUTO_REPLIES.how;
+        if (q.indexOf('hide') !== -1 || q.indexOf('hidden') !== -1 || q.indexOf('repeat') !== -1 || q.indexOf('remove') !== -1) return AUTO_REPLIES.hide;
+        if (q.indexOf('pay') !== -1 || q.indexOf('money') !== -1 || q.indexOf('refer') !== -1 || q.indexOf('rub') !== -1 || q.indexOf('usd') !== -1) return AUTO_REPLIES.pay;
+        return AUTO_REPLIES.how + ' ' + AUTO_REPLIES.why;
+      }
+
+      function isHighPaying(task) {
+        var amt = parseFloat(task.amount) || 0;
+        var cur = (task.currency || '').toUpperCase();
+        if (cur === 'RUB') return amt >= 5;
+        if (cur === 'BDT') return amt >= 15;
+        return amt >= 0.15;
+      }
+
+      function normalizeUsdScore(task) {
+        var amt = parseFloat(task.amount) || 0;
+        var cur = (task.currency || '').toUpperCase();
+        if (cur === 'RUB') return amt * 0.011;
+        if (cur === 'BDT') return amt * 0.0085;
+        if (cur === 'EUR') return amt * 1.08;
+        return amt;
+      }
+
+      function applyTranslations() {
+        var t = TRANSLATIONS[state.lang] || TRANSLATIONS.en;
+        document.documentElement.setAttribute('lang', state.lang);
+        document.documentElement.setAttribute('dir', t.dir);
+
+        var langSel = document.getElementById('lang-switcher');
+        if (langSel) langSel.value = state.lang;
+
+        var map = {
+          'ui-subtitle': t.subtitle,
+          'ui-notif-header': t.notifHeader,
+          'mark-all-read-btn': t.markRead,
+          'ui-ref-title': t.refTitle,
+          'ui-ref-sub': t.refSub,
+          'ui-showing-label': t.showing,
+          'ui-tasks-label': t.tasks,
+          'ui-empty-title': t.emptyTitle,
+          'ui-empty-sub': t.emptySub,
+          'ui-footer-note': t.footerNote
+        };
+
+        Object.keys(map).forEach(function (id) {
+          var el = document.getElementById(id);
+          if (el) el.textContent = map[id];
+        });
+
+        var searchInput = document.getElementById('filter-search');
+        if (searchInput) searchInput.placeholder = t.searchPlaceholder;
+
+        var modeLabel = document.getElementById('mode-label');
+        var modeIcon = document.getElementById('mode-icon');
+        var adminPanel = document.getElementById('admin-workspace');
+        if (state.isAdmin) {
+          if (modeLabel) modeLabel.textContent = t.workerView;
+          if (modeIcon) modeIcon.textContent = '\uD83D\uDC41';
+          if (adminPanel) adminPanel.classList.remove('hidden');
+        } else {
+          if (modeLabel) modeLabel.textContent = t.adminMode;
+          if (modeIcon) modeIcon.textContent = '\uD83D\uDEE0';
+          if (adminPanel) adminPanel.classList.add('hidden');
+        }
+
+        var amtSelect = document.getElementById('filter-amount');
+        if (amtSelect && amtSelect.options.length >= 3) {
+          amtSelect.options[0].textContent = t.sortNewest;
+          amtSelect.options[1].textContent = t.sortHighest;
+          amtSelect.options[2].textContent = t.highOnly;
+        }
+
+        var stSelect = document.getElementById('filter-status');
+        if (stSelect && stSelect.options.length >= 3) {
+          stSelect.options[0].textContent = t.statusActive;
+          stSelect.options[1].textContent = t.statusAll;
+          stSelect.options[2].textContent = t.statusExpired;
+        }
+
+        var firstDiff = document.querySelector('.diff-pill[data-diff="ALL"]');
+        if (firstDiff) firstDiff.textContent = t.allLevels;
+      }
+
+      function renderQuickPlatforms() {
+        var container = document.getElementById('quick-platform-pills');
+        var platformInput = document.getElementById('task-platform');
+        if (!container) return;
+
+        container.innerHTML = '';
+        state.platforms.forEach(function (plat) {
+          var isSelected = state.selectedQuickPlatform === plat;
+          var wrap = document.createElement('div');
+          wrap.className = 'inline-flex items-center rounded-lg border text-xs font-bold overflow-hidden transition ' +
+            (isSelected ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm' : 'bg-white text-slate-700 border-slate-300 hover:border-indigo-400');
+
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'px-2.5 py-1';
+          btn.textContent = plat;
+          btn.onclick = function () {
+            state.selectedQuickPlatform = plat;
+            if (platformInput) platformInput.value = plat;
+            saveState();
+            renderQuickPlatforms();
+          };
+
+          var del = document.createElement('button');
+          del.type = 'button';
+          del.className = 'px-1.5 py-1 opacity-70 hover:opacity-100 border-s ' + (isSelected ? 'border-indigo-400' : 'border-slate-200');
+          del.textContent = 'x';
+          del.title = 'Remove platform';
+          del.onclick = function () {
+            state.platforms = state.platforms.filter(function (p) { return p !== plat; });
+            if (state.selectedQuickPlatform === plat) state.selectedQuickPlatform = '';
+            saveState();
+            renderQuickPlatforms();
+          };
+
+          wrap.appendChild(btn);
+          wrap.appendChild(del);
+          container.appendChild(wrap);
+        });
+
+        if (platformInput && !platformInput.value && state.selectedQuickPlatform) {
+          platformInput.value = state.selectedQuickPlatform;
+        }
+      }
+
+      function renderNotifications() {
+        var list = document.getElementById('notif-list');
+        var badge = document.getElementById('notif-badge');
+        if (!list || !badge) return;
+
+        var unreadCount = state.notifications.filter(function (n) { return n.unread; }).length;
+        if (unreadCount > 0) {
+          badge.textContent = String(unreadCount);
+          badge.classList.remove('hidden');
+        } else {
+          badge.classList.add('hidden');
+        }
+
+        if (state.notifications.length === 0) {
+          list.innerHTML = '<div class="p-4 text-xs text-slate-500 text-center">No task alerts yet.</div>';
+          return;
+        }
+
+        list.innerHTML = '';
+        state.notifications.forEach(function (n) {
+          var item = document.createElement('button');
+          item.type = 'button';
+          item.className = 'w-full text-start px-4 py-3 hover:bg-indigo-50/70 transition flex items-start justify-between gap-2 ' +
+            (n.unread ? 'bg-indigo-50/40' : 'bg-white');
+
+          item.innerHTML =
+            '<div class="space-y-0.5">' +
+              '<div class="text-xs font-bold text-slate-800">' + escapeHtml(n.text) + '</div>' +
+              '<div class="text-[11px] text-slate-400">' + escapeHtml(n.time) + '</div>' +
+            '</div>' +
+            (n.unread ? '<span class="w-2 h-2 rounded-full bg-indigo-600 mt-1.5 shrink-0"></span>' : '');
+
+          item.onclick = function () {
+            n.unread = false;
+            saveState();
+            renderNotifications();
+            var dd = document.getElementById('notif-dropdown');
+            if (dd) dd.classList.add('hidden');
+
+            var card = document.getElementById('task-card-' + n.taskId);
+            if (card) {
+              card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+              card.classList.remove('task-highlight');
+              void card.offsetWidth;
+              card.classList.add('task-highlight');
+            }
+          };
+
+          list.appendChild(item);
+        });
+      }
+
+      function renderBanner() {
+        var slot = document.getElementById('curated-banner-slot');
+        if (!slot) return;
+
+        if (!state.banner.visible) {
+          slot.classList.add('hidden');
+        } else {
+          slot.classList.remove('hidden');
+        }
+
+        document.getElementById('display-banner-title').textContent = state.banner.title || '';
+        document.getElementById('display-banner-desc').textContent = state.banner.desc || '';
+        document.getElementById('display-banner-cta').textContent = state.banner.cta || 'Explore Offer';
+        document.getElementById('display-banner-link').href = state.banner.url || '#';
+
+        document.getElementById('banner-visible').checked = !!state.banner.visible;
+        document.getElementById('banner-title').value = state.banner.title || '';
+        document.getElementById('banner-desc').value = state.banner.desc || '';
+        document.getElementById('banner-cta').value = state.banner.cta || '';
+        document.getElementById('banner-url').value = state.banner.url || '';
+      }
+
+      function renderSocials() {
+        var container = document.getElementById('social-links-container');
+        if (!container) return;
+
+        document.getElementById('soc-telegram').value = state.socials.telegram || '';
+        document.getElementById('soc-whatsapp').value = state.socials.whatsapp || '';
+        document.getElementById('soc-facebook').value = state.socials.facebook || '';
+        document.getElementById('soc-youtube').value = state.socials.youtube || '';
+        document.getElementById('soc-email').value = state.socials.email || '';
+
+        var links = [
+          { key: 'telegram', label: 'Telegram', url: state.socials.telegram, cls: 'bg-sky-50 text-sky-700 border-sky-200 hover:bg-sky-100' },
+          { key: 'whatsapp', label: 'WhatsApp', url: state.socials.whatsapp, cls: 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100' },
+          { key: 'facebook', label: 'Facebook', url: state.socials.facebook, cls: 'bg-blue-50 text-blue-700 border-blue-200 hover:bg-blue-100' },
+          { key: 'youtube', label: 'YouTube', url: state.socials.youtube, cls: 'bg-rose-50 text-rose-700 border-rose-200 hover:bg-rose-100' },
+          { key: 'email', label: 'Email', url: state.socials.email ? ('mailto:' + state.socials.email) : '', cls: 'bg-slate-100 text-slate-700 border-slate-300 hover:bg-slate-200' }
+        ];
+
+        container.innerHTML = '';
+        links.forEach(function (item) {
+          if (!item.url || !item.url.trim()) return;
+          var a = document.createElement('a');
+          a.href = item.url.trim();
+          a.target = '_blank';
+          a.rel = 'noopener noreferrer';
+          a.className = 'px-3.5 py-2 rounded-xl border text-xs font-bold transition ' + item.cls;
+          a.textContent = item.label;
+          container.appendChild(a);
+        });
+      }
+
+      function renderReferrals() {
+        var grid = document.getElementById('referral-grid');
+        if (!grid) return;
+        var t = TRANSLATIONS[state.lang] || TRANSLATIONS.en;
+
+        grid.innerHTML = '';
+        state.referrals.forEach(function (ref) {
+          var card = document.createElement('div');
+          card.className = 'bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col justify-between gap-3 hover:border-indigo-300 transition';
+
+          var topHtml =
+            '<div class="space-y-1.5">' +
+              '<div class="flex items-center justify-between gap-2">' +
+                '<h3 class="font-extrabold text-slate-900 text-base">' + escapeHtml(ref.name) + '</h3>' +
+                (state.isAdmin ? '<button type="button" data-del-ref="' + escapeHtml(ref.id) + '" class="text-xs text-rose-500 hover:text-rose-700 font-bold">Delete</button>' : '') +
+              '</div>' +
+              '<p class="text-xs text-slate-600 leading-relaxed">' + escapeHtml(ref.desc) + '</p>' +
+            '</div>';
+
+          var actions = document.createElement('div');
+          actions.className = 'flex items-center gap-2 pt-2 border-t border-slate-100';
+
+          var copyBtn = document.createElement('button');
+          copyBtn.type = 'button';
+          copyBtn.className = 'flex-1 py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs transition';
+          copyBtn.textContent = t.copyBtn;
+          copyBtn.onclick = function () {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(ref.link);
+            }
+            copyBtn.textContent = t.copiedBtn;
+            copyBtn.classList.add('bg-emerald-100', 'text-emerald-800');
+            setTimeout(function () {
+              copyBtn.textContent = t.copyBtn;
+              copyBtn.classList.remove('bg-emerald-100', 'text-emerald-800');
+            }, 1800);
+          };
+
+          var openLink = document.createElement('a');
+          openLink.href = ref.link;
+          openLink.target = '_blank';
+          openLink.rel = 'noopener noreferrer';
+          openLink.className = 'flex-1 py-2 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs text-center transition';
+          openLink.textContent = t.openBtn + ' \u2197';
+
+          actions.appendChild(copyBtn);
+          actions.appendChild(openLink);
+
+          card.innerHTML = topHtml;
+          card.appendChild(actions);
+          grid.appendChild(card);
+        });
+
+        grid.querySelectorAll('[data-del-ref]').forEach(function (btn) {
+          btn.onclick = function () {
+            var id = btn.getAttribute('data-del-ref');
+            state.referrals = state.referrals.filter(function (r) { return r.id !== id; });
+            saveState();
+            renderReferrals();
+          };
+        });
+      }
+
+      function populatePlatformFilter() {
+        var select = document.getElementById('filter-platform');
+        if (!select) return;
+        var t = TRANSLATIONS[state.lang] || TRANSLATIONS.en;
+        var currentVal = select.value || 'ALL';
+
+        var unique = {};
+        state.platforms.forEach(function (p) { if (p) unique[p] = true; });
+        state.tasks.forEach(function (task) { if (task.platform) unique[task.platform] = true; });
+
+        select.innerHTML = '<option value="ALL">' + escapeHtml(t.allWebsites) + '</option>';
+        Object.keys(unique).sort().forEach(function (plat) {
+          var opt = document.createElement('option');
+          opt.value = plat;
+          opt.textContent = plat;
+          select.appendChild(opt);
+        });
+
+        select.value = unique[currentVal] ? currentVal : 'ALL';
+      }
+
+      function updateHiddenTasksToggle() {
+        var toggleBtn = document.getElementById('toggle-hidden-tasks-btn');
+        if (!toggleBtn) return;
+
+        var hiddenCount = state.tasks.filter(function (task) {
+          return isTaskHidden(task.id);
+        }).length;
+
+        if (hiddenCount === 0 && !showHiddenTasks) {
+          toggleBtn.classList.add('hidden');
+          return;
+        }
+
+        toggleBtn.classList.remove('hidden');
+        toggleBtn.textContent = showHiddenTasks
+          ? ('Hide Completed/Skipped (' + hiddenCount + ')')
+          : ('Show Hidden (' + hiddenCount + ')');
+      }
+
+      function renderTasks() {
+        var container = document.getElementById('task-list-container');
+        var emptyState = document.getElementById('empty-tasks-state');
+        var countBadge = document.getElementById('task-count-badge');
+        if (!container) return;
+
+        updateHiddenTasksToggle();
+
+        var t = TRANSLATIONS[state.lang] || TRANSLATIONS.en;
+        var searchVal = (document.getElementById('filter-search').value || '').trim().toLowerCase();
+        var platVal = document.getElementById('filter-platform').value || 'ALL';
+        var amtVal = document.getElementById('filter-amount').value || 'NEWEST';
+        var statusVal = document.getElementById('filter-status').value || 'ACTIVE';
+
+        var filtered = state.tasks.filter(function (task) {
+          var hidden = isTaskHidden(task.id);
+          if (!state.isAdmin && !showHiddenTasks && hidden) return false;
+          if (statusVal === 'ACTIVE' && task.status !== 'ACTIVE') return false;
+          if (statusVal === 'EXPIRED' && task.status !== 'EXPIRED') return false;
+          if (platVal !== 'ALL' && task.platform !== platVal) return false;
+          if (currentDiffFilter !== 'ALL' && task.difficulty !== currentDiffFilter) return false;
+          if (amtVal === 'HIGH_ONLY' && !isHighPaying(task)) return false;
+
+          if (searchVal) {
+            var hay = (task.title + ' ' + task.platform + ' ' + task.currency + ' ' + task.amount).toLowerCase();
+            if (hay.indexOf(searchVal) === -1) return false;
+          }
+          return true;
+        });
+
+        if (amtVal === 'HIGHEST') {
+          filtered.sort(function (a, b) {
+            return normalizeUsdScore(b) - normalizeUsdScore(a);
+          });
+        } else {
+          filtered.sort(function (a, b) {
+            return (b.createdAt || 0) - (a.createdAt || 0);
+          });
+        }
+
+        if (countBadge) countBadge.textContent = String(filtered.length);
+
+        if (filtered.length === 0) {
+          container.innerHTML = '';
+          if (emptyState) emptyState.classList.remove('hidden');
+          return;
+        }
+
+        if (emptyState) emptyState.classList.add('hidden');
+        container.innerHTML = '';
+
+        filtered.forEach(function (task) {
+          var isExpired = task.status === 'EXPIRED';
+          var highPay = isHighPaying(task);
+          var hidden = isTaskHidden(task.id);
+
+          var diffStyle = 'bg-emerald-50 text-emerald-700 border-emerald-200';
+          if (task.difficulty === 'Normal') diffStyle = 'bg-amber-50 text-amber-700 border-amber-200';
+          if (task.difficulty === 'Hard') diffStyle = 'bg-rose-50 text-rose-700 border-rose-200';
+
+          var card = document.createElement('article');
+          card.id = 'task-card-' + task.id;
+          card.className = 'rounded-2xl border p-4 shadow-sm flex flex-col justify-between gap-3.5 transition ' +
+            (isExpired ? 'bg-slate-100/80 border-slate-200 opacity-75' : (hidden ? 'bg-amber-50/40 border-amber-200' : 'bg-white border-slate-200 hover:border-indigo-300'));
+
+          var headerBadges =
+            '<div class="flex flex-wrap items-center justify-between gap-1.5">' +
+              '<span class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 font-extrabold text-xs">' + escapeHtml(task.platform) + '</span>' +
+              '<div class="flex items-center gap-1.5">' +
+                (highPay ? '<span class="px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 text-[11px] font-bold">' + escapeHtml(t.highPaying) + '</span>' : '') +
+                '<span class="px-2 py-0.5 rounded-md border text-[11px] font-bold ' + diffStyle + '">' + escapeHtml(task.difficulty) + '</span>' +
+                '<span class="px-2 py-0.5 rounded-md text-[11px] font-bold ' + (isExpired ? 'bg-rose-100 text-rose-700' : 'bg-emerald-100 text-emerald-700') + '">' +
+                  escapeHtml(isExpired ? t.expiredBadge : t.activeBadge) +
+                '</span>' +
+              '</div>' +
+            '</div>';
+
+          var bodyBlock =
+            '<div class="space-y-1.5">' +
+              '<h3 class="font-bold text-slate-900 text-sm sm:text-base leading-snug">' + escapeHtml(task.title) + '</h3>' +
+              '<div class="text-xl font-extrabold text-emerald-600 tracking-tight">' +
+                escapeHtml(task.amount) + ' <span class="text-xs font-bold text-slate-500">' + escapeHtml(task.currency) + '</span>' +
+              '</div>' +
+            '</div>';
+
+          var footerWrap = document.createElement('div');
+          footerWrap.className = 'space-y-2 pt-2 border-t border-slate-100';
+
+          var actionRow = document.createElement('div');
+          actionRow.className = 'flex items-center gap-2';
+
+          var goBtn = document.createElement('a');
+          goBtn.href = task.url;
+          goBtn.target = '_blank';
+          goBtn.rel = 'noopener noreferrer';
+          goBtn.className = 'flex-1 py-2.5 px-4 rounded-xl font-bold text-xs sm:text-sm text-center transition ' +
+            (isExpired ? 'bg-slate-300 text-slate-600 pointer-events-none' : 'bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm');
+          goBtn.textContent = t.startTask + ' \u2197';
+          goBtn.onclick = function () {
+            if (isExpired) return;
+            recordTaskClick(task);
+            if (!state.isAdmin && state.settings.autoHideOnClick) {
+              setTimeout(function () {
+                setTaskHidden(task.id, true, true);
+              }, 120);
+            }
+          };
+
+          var hideBtn = document.createElement('button');
+          hideBtn.type = 'button';
+          hideBtn.className = 'py-2.5 px-3 rounded-xl border text-xs font-bold transition ' +
+            (hidden
+              ? 'bg-amber-100 border-amber-300 text-amber-900 hover:bg-amber-200'
+              : 'bg-slate-100 border-slate-200 text-slate-700 hover:bg-slate-200');
+          hideBtn.textContent = hidden ? t.unhideBtn : t.hideBtn;
+          hideBtn.onclick = function () {
+            setTaskHidden(task.id, !hidden, !hidden);
+          };
+
+          var reportBtn = document.createElement('button');
+          reportBtn.type = 'button';
+          reportBtn.className = 'py-2.5 px-3 rounded-xl border text-xs font-semibold transition ' +
+            (task.reported ? 'bg-amber-50 border-amber-300 text-amber-700' : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-rose-50 hover:text-rose-700');
+          reportBtn.textContent = task.reported ? t.reportedText : t.reportExpired;
+          reportBtn.onclick = function () {
+            if (!task.reported) {
+              task.reported = true;
+              state.stats.expiredReports = (state.stats.expiredReports || 0) + 1;
+              saveState();
+              renderDashboard();
+            }
+            renderTasks();
+            showToast('Task flagged for review');
+          };
+
+          actionRow.appendChild(goBtn);
+          actionRow.appendChild(hideBtn);
+          actionRow.appendChild(reportBtn);
+          footerWrap.appendChild(actionRow);
+
+          if (state.isAdmin) {
+            var adminRow = document.createElement('div');
+            adminRow.className = 'flex items-center justify-between gap-2 pt-1.5 text-xs';
+
+            var toggleStatusBtn = document.createElement('button');
+            toggleStatusBtn.type = 'button';
+            toggleStatusBtn.className = 'px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 font-bold text-slate-700';
+            toggleStatusBtn.textContent = isExpired ? 'Mark Active' : 'Mark Expired';
+            toggleStatusBtn.onclick = function () {
+              task.status = isExpired ? 'ACTIVE' : 'EXPIRED';
+              if (task.status === 'ACTIVE') task.reported = false;
+              saveState();
+              renderTasks();
+            };
+
+            var delBtn = document.createElement('button');
+            delBtn.type = 'button';
+            delBtn.className = 'px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 font-bold text-rose-600';
+            delBtn.textContent = 'Delete';
+            delBtn.onclick = function () {
+              state.tasks = state.tasks.filter(function (item) { return item.id !== task.id; });
+              state.hiddenTaskIds = state.hiddenTaskIds.filter(function (id) { return id !== task.id; });
+              saveState();
+              populatePlatformFilter();
+              renderTasks();
+            };
+
+            adminRow.appendChild(toggleStatusBtn);
+            adminRow.appendChild(delBtn);
+            footerWrap.appendChild(adminRow);
+          }
+
+          card.innerHTML = headerBadges + bodyBlock;
+          card.appendChild(footerWrap);
+          container.appendChild(card);
+        });
+      }
+
+      function bindEvents() {
+        document.getElementById('lang-switcher').onchange = function (e) {
+          state.lang = e.target.value;
+          saveState();
+          applyTranslations();
+          populatePlatformFilter();
+          renderReferrals();
+          renderTasks();
+          refreshSettingsForm();
+        };
+
+        document.getElementById('mode-toggle-btn').onclick = function () {
+          if (!state.isAdmin) {
+            if (!promptForAdminPin()) return;
+            state.isAdmin = true;
+            showToast('Admin Mode unlocked');
+          } else {
+            state.isAdmin = false;
+            showToast('Switched to Worker View');
+          }
+          saveState();
+          applyTranslations();
+          renderReferrals();
+          renderTasks();
+        };
+
+        document.getElementById('toggle-hidden-tasks-btn').onclick = function () {
+          showHiddenTasks = !showHiddenTasks;
+          renderTasks();
+        };
+
+        document.getElementById('toggle-dash-collapse').onclick = function () {
+          document.getElementById('dashboard-content').classList.toggle('hidden');
+        };
+
+        document.getElementById('support-toggle-btn').onclick = function () {
+          document.getElementById('support-box').classList.toggle('hidden');
+        };
+
+        document.getElementById('support-close-btn').onclick = function () {
+          document.getElementById('support-box').classList.add('hidden');
+        };
+
+        document.querySelectorAll('.support-q-btn').forEach(function (btn) {
+          btn.onclick = function () {
+            var key = btn.getAttribute('data-q');
+            appendChatMessage('user', btn.textContent);
+            appendChatMessage('bot', AUTO_REPLIES[key] || AUTO_REPLIES.how);
+          };
+        });
+
+        document.getElementById('support-form').onsubmit = function (e) {
+          e.preventDefault();
+          var input = document.getElementById('support-input');
+          var txt = (input.value || '').trim();
+          if (!txt) return;
+          appendChatMessage('user', txt);
+          appendChatMessage('bot', getAutoReplyForText(txt));
+          input.value = '';
+        };
+
+        document.getElementById('notif-bell-btn').onclick = function (e) {
+          e.stopPropagation();
+          document.getElementById('notif-dropdown').classList.toggle('hidden');
+        };
+
+        document.addEventListener('click', function (e) {
+          var wrapper = document.getElementById('notif-wrapper');
+          var dd = document.getElementById('notif-dropdown');
+          if (wrapper && dd && !wrapper.contains(e.target)) {
+            dd.classList.add('hidden');
+          }
+        });
+
+        document.getElementById('mark-all-read-btn').onclick = function () {
+          state.notifications.forEach(function (n) { n.unread = false; });
+          saveState();
+          renderNotifications();
+        };
+
+        document.querySelectorAll('.admin-tab-btn').forEach(function (btn) {
+          btn.onclick = function () {
+            var targetId = btn.getAttribute('data-admin-tab');
+            document.querySelectorAll('.admin-tab-btn').forEach(function (b) {
+              b.className = 'admin-tab-btn px-4 py-2.5 text-xs sm:text-sm font-semibold rounded-t-xl text-slate-600 hover:text-slate-900 whitespace-nowrap';
+            });
+            btn.className = 'admin-tab-btn px-4 py-2.5 text-xs sm:text-sm font-bold rounded-t-xl border-t border-x border-slate-200 bg-white text-indigo-600 -mb-px whitespace-nowrap';
+
+            document.querySelectorAll('.admin-tab-panel').forEach(function (p) {
+              p.classList.add('hidden');
+            });
+            var targetPanel = document.getElementById(targetId);
+            if (targetPanel) targetPanel.classList.remove('hidden');
+            if (targetId === 'tab-json-sync') refreshExportJsonBox();
+            if (targetId === 'tab-settings') refreshSettingsForm();
+          };
+        });
+
+        document.getElementById('settings-form').onsubmit = function (e) {
+          e.preventDefault();
+          var newPin = (document.getElementById('setting-pin').value || '').trim();
+          if (newPin) state.settings.pin = newPin;
+          state.lang = document.getElementById('setting-default-lang').value || 'en';
+          state.settings.autoHideOnClick = document.getElementById('setting-auto-hide').checked;
+          state.settings.startInWorkerView = document.getElementById('setting-start-worker').checked;
+          saveState();
+          applyTranslations();
+          populatePlatformFilter();
+          renderReferrals();
+          renderTasks();
+          showToast('Settings saved');
+        };
+
+        document.getElementById('reset-stats-btn').onclick = function () {
+          state.stats = {
+            totalClicks: 0,
+            totalHides: 0,
+            expiredReports: 0,
+            byPlatform: {},
+            byDifficulty: { Easy: 0, Normal: 0, Hard: 0 }
+          };
+          saveState();
+          renderDashboard();
+          showToast('Activity stats cleared');
+        };
+
+        document.getElementById('copy-json-btn').onclick = function () {
+          var jsonStr = buildExportPayload();
+          refreshExportJsonBox();
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(jsonStr);
+          }
+          showToast('JSON copied to clipboard');
+        };
+
+        document.getElementById('download-json-btn').onclick = function () {
+          var jsonStr = buildExportPayload();
+          var blob = new Blob([jsonStr], { type: 'application/json' });
+          var a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = 'easytaskhub-data.json';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+          showToast('Downloaded easytaskhub-data.json');
+        };
+
+        document.getElementById('save-sync-json-btn').onclick = function () {
+          var urlInput = document.getElementById('remote-json-url-input');
+          state.remoteJsonUrl = (urlInput.value || '').trim();
+          saveState();
+          syncFromRemoteJson(true);
+        };
+
+        document.getElementById('add-platform-btn').onclick = function () {
+          var input = document.getElementById('new-platform-input');
+          var val = (input.value || '').trim();
+          if (!val) return;
+          if (state.platforms.indexOf(val) === -1) {
+            state.platforms.push(val);
+          }
+          state.selectedQuickPlatform = val;
+          document.getElementById('task-platform').value = val;
+          input.value = '';
+          saveState();
+          renderQuickPlatforms();
+          populatePlatformFilter();
+        };
+
+        document.getElementById('fast-task-form').onsubmit = function (e) {
+          e.preventDefault();
+          var url = (document.getElementById('task-url').value || '').trim();
+          var amount = parseFloat(document.getElementById('task-amount').value);
+          var currency = document.getElementById('task-currency').value;
+          var platform = (document.getElementById('task-platform').value || '').trim();
+          var difficulty = document.getElementById('task-difficulty').value;
+          var customTitle = (document.getElementById('task-title').value || '').trim();
+
+          if (!url || isNaN(amount) || !platform) return;
+
+          if (state.platforms.indexOf(platform) === -1) {
+            state.platforms.push(platform);
+          }
+          state.selectedQuickPlatform = platform;
+
+          var finalTitle = customTitle || ('Quick ' + difficulty + ' Task on ' + platform);
+          var newId = 'task_' + Date.now();
+
+          var newTask = {
+            id: newId,
+            title: finalTitle,
+            url: url,
+            amount: amount,
+            currency: currency,
+            platform: platform,
+            difficulty: difficulty,
+            status: 'ACTIVE',
+            reported: false,
+            createdAt: Date.now()
+          };
+
+          state.tasks.unshift(newTask);
+
+          var alertMsg = 'New ' + difficulty + ' Task on ' + platform + ' — ' + amount + ' ' + currency;
+          state.notifications.unshift({
+            id: 'notif_' + Date.now(),
+            taskId: newId,
+            text: alertMsg,
+            time: 'Just now',
+            unread: true
+          });
+
+          if (state.notifications.length > 25) {
+            state.notifications = state.notifications.slice(0, 25);
+          }
+
+          document.getElementById('task-url').value = '';
+          document.getElementById('task-amount').value = '';
+          document.getElementById('task-title').value = '';
+
+          saveState();
+          renderQuickPlatforms();
+          populatePlatformFilter();
+          renderNotifications();
+          renderTasks();
+          showToast(alertMsg);
+        };
+
+        document.getElementById('add-referral-form').onsubmit = function (e) {
+          e.preventDefault();
+          var name = (document.getElementById('ref-name').value || '').trim();
+          var link = (document.getElementById('ref-link').value || '').trim();
+          var desc = (document.getElementById('ref-desc').value || '').trim();
+          if (!name || !link || !desc) return;
+
+          state.referrals.unshift({
+            id: 'ref_' + Date.now(),
+            name: name,
+            link: link,
+            desc: desc
+          });
+
+          e.target.reset();
+          saveState();
+          renderReferrals();
+          showToast('Referral card added');
+        };
+
+        document.getElementById('banner-settings-form').onsubmit = function (e) {
+          e.preventDefault();
+          state.banner.visible = document.getElementById('banner-visible').checked;
+          state.banner.title = document.getElementById('banner-title').value;
+          state.banner.desc = document.getElementById('banner-desc').value;
+          state.banner.cta = document.getElementById('banner-cta').value;
+          state.banner.url = document.getElementById('banner-url').value;
+          saveState();
+          renderBanner();
+          showToast('Banner updated');
+        };
+
+        document.getElementById('social-settings-form').onsubmit = function (e) {
+          e.preventDefault();
+          state.socials.telegram = document.getElementById('soc-telegram').value;
+          state.socials.whatsapp = document.getElementById('soc-whatsapp').value;
+          state.socials.facebook = document.getElementById('soc-facebook').value;
+          state.socials.youtube = document.getElementById('soc-youtube').value;
+          state.socials.email = document.getElementById('soc-email').value;
+          saveState();
+          renderSocials();
+          showToast('Contact links updated');
+        };
+
+        document.getElementById('toggle-ref-collapse').onclick = function () {
+          document.getElementById('referral-grid').classList.toggle('hidden');
+        };
+
+        document.getElementById('filter-search').oninput = renderTasks;
+        document.getElementById('filter-platform').onchange = renderTasks;
+        document.getElementById('filter-amount').onchange = renderTasks;
+        document.getElementById('filter-status').onchange = renderTasks;
+
+        document.querySelectorAll('.diff-pill').forEach(function (pill) {
+          pill.onclick = function () {
+            currentDiffFilter = pill.getAttribute('data-diff');
+            document.querySelectorAll('.diff-pill').forEach(function (p) {
+              p.className = 'diff-pill px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-indigo-50 transition';
+            });
+            pill.className = 'diff-pill px-3.5 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 text-white shadow-sm transition';
+            renderTasks();
+          };
+        });
+
+        document.getElementById('reset-demo-btn').onclick = function () {
+          state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+          showHiddenTasks = false;
+          saveState();
+          init();
+          showToast('Demo data restored');
+        };
+      }
+
+      function init() {
+        applyTranslations();
+        renderQuickPlatforms();
+        renderNotifications();
+        renderBanner();
+        renderSocials();
+        renderReferrals();
+        populatePlatformFilter();
+        renderTasks();
+        renderDashboard();
+        refreshExportJsonBox();
+        refreshSettingsForm();
+        var msgBox = document.getElementById('support-messages');
+        if (msgBox && msgBox.children.length === 0) {
+          appendChatMessage('bot', 'Hi! Tap a topic above or ask why EasyTaskHub was created or how tasks work.');
+        }
+        if (state.remoteJsonUrl) {
+          syncFromRemoteJson(false);
+        }
+      }
+
+      bindEvents();
+      init();
+    })();
+  //]]>
+  </script>
+
+  <!-- ==================== AD SLOT E: SOCIAL BAR (ddb1348b233e69e97839fc4eb863c59f) ==================== -->
+  <script data-cfasync='false' src='https://bicea.org/14/ddb1348b233e69e97839fc4eb863c59f' type='text/javascript'></script>
+</body>
+</html>
